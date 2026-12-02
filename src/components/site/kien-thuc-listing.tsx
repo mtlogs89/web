@@ -2,40 +2,35 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { PageHero } from "@/components/site/page-hero";
 import { ArticleCard } from "@/components/site/article-card";
-import { getPublishedArticles, getCategories, countPublishedArticles, getCategoryTitles } from "@/lib/articles";
+import { getPublishedArticles, getCategories, countPublishedArticles } from "@/lib/articles";
+import { XemThemBai } from "@/components/site/xem-them-bai";
 import { EU_COUNTRIES, EU_CATEGORY, DESTINATIONS } from "@/lib/eu-countries";
 import { JsonLd, breadcrumbJsonLd, entityGraphJsonLd } from "@/lib/structured-data";
 import { KT_PATH, categoryHref, categoryLabel } from "@/lib/kien-thuc";
 import { site } from "@/lib/site";
 
-/** Danh sách bài của mục Kiến thức (trang cha khi không có cat, trang con khi có cat). */
-const PER_PAGE = 24;
+/**
+ * Danh sách bài của mục Kiến thức (trang cha khi không có cat, trang con khi có cat).
+ * Không phân trang ?page= nữa (góp ý SEO 02/12/2026): hiện 24 bài mới nhất, bấm "Xem thêm bài"
+ * tải tiếp ngay trên trang. Link cũ ?page=N được 301 về trang gốc ở page.tsx.
+ */
+export const PER_PAGE = 24;
 
-export async function KienThucListing({ cat, pageParam }: { cat?: string; pageParam?: string }) {
+export async function KienThucListing({ cat }: { cat?: string }) {
   const isEu = cat === EU_CATEGORY;
-  const page = Math.max(1, Number(pageParam) || 1);
 
   // Chuyên mục Châu Âu cần đủ bài để dựng lưới 27 nước nên không phân trang (35 bài).
   const [articles, categories, total] = await Promise.all([
     getPublishedArticles(
       isEu
         ? { category: cat }
-        : { category: cat, take: PER_PAGE, skip: (page - 1) * PER_PAGE },
+        : { category: cat, take: PER_PAGE },
     ),
     getCategories(),
     isEu ? Promise.resolve(0) : countPublishedArticles(cat),
   ]);
 
-  const totalPages = isEu ? 1 : Math.max(1, Math.ceil(total / PER_PAGE));
-  // Trang 1 của chuyên mục liệt kê TẤT CẢ bài (chỉ tiêu đề) — bài cũ không bị chôn ở ?page=3,4,5
-  // (Google không index các trang ?page=). Mọi bài cách trang chủ tối đa 2 cú bấm.
-  const allTitles = cat && page === 1 ? await getCategoryTitles(cat) : [];
   const countByCat = new Map(categories.map((c) => [c.name, c.count]));
-
-  const pageHref = (p: number) => {
-    const base = cat ? categoryHref(cat) : KT_PATH;
-    return p > 1 ? `${base}?page=${p}` : base;
-  };
 
   // Với chuyên mục Châu Âu: tách bài theo nước & các bài chung (tổng quan…)
   const euSlugs = new Set(EU_COUNTRIES.map((c) => c.slug));
@@ -222,66 +217,10 @@ export async function KienThucListing({ cat, pageParam }: { cat?: string; pagePa
               ))}
             </div>
 
-            {totalPages > 1 && (
-              <>
-                <nav
-                  aria-label="Phân trang"
-                  className="mt-12 flex flex-wrap items-center justify-center gap-2"
-                >
-                  {page > 1 && (
-                    <Link
-                      href={pageHref(page - 1)}
-                      className="rounded-full border border-brand-100 bg-white px-4 py-2 text-sm font-medium text-brand-700 transition hover:border-brand-300 hover:bg-brand-50"
-                    >
-                      ← Trước
-                    </Link>
-                  )}
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-                    <Link
-                      key={p}
-                      href={pageHref(p)}
-                      aria-current={p === page ? "page" : undefined}
-                      className={`min-w-10 rounded-full px-4 py-2 text-center text-sm font-medium transition ${
-                        p === page
-                          ? "bg-brand-500 text-white"
-                          : "bg-brand-50 text-brand-700 hover:bg-brand-100"
-                      }`}
-                    >
-                      {p}
-                    </Link>
-                  ))}
-                  {page < totalPages && (
-                    <Link
-                      href={pageHref(page + 1)}
-                      className="rounded-full border border-brand-100 bg-white px-4 py-2 text-sm font-medium text-brand-700 transition hover:border-brand-300 hover:bg-brand-50"
-                    >
-                      Sau →
-                    </Link>
-                  )}
-                </nav>
-                <p className="mt-4 text-center text-sm text-ink-muted">
-                  Trang {page} / {totalPages} · {total} bài viết
-                </p>
-              </>
+            {total > articles.length && (
+              <XemThemBai cat={cat} daCo={articles.length} tong={total} />
             )}
           </>
-        )}
-        {allTitles.length > 0 && (
-          <section className="mt-14 border-t border-brand-50 pt-10" aria-label="Tất cả bài trong chuyên mục">
-            <h2 className="text-xl font-black text-ink">
-              Tất cả {allTitles.length} bài {categoryLabel(cat!).toLowerCase()}
-            </h2>
-            <ul className="mt-5 grid gap-x-8 gap-y-2 text-[15px] sm:grid-cols-2">
-              {allTitles.map((t) => (
-                <li key={t.slug} className="flex gap-2">
-                  <span className="text-brand-400">•</span>
-                  <Link href={`/tin-tuc/${t.slug}`} className="text-ink-soft hover:text-brand-600 hover:underline">
-                    {t.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
         )}
       </section>
     </>

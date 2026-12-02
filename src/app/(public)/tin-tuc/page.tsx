@@ -13,8 +13,6 @@ export default async function NewsRedirect({
 }: {
   searchParams: Promise<{ cat?: string; page?: string }>;
 }) {
-  const { cat, page } = await searchParams;
-  const p = Math.max(1, Number(page) || 1);
-  const base = cat ? categoryHref(cat) : KT_PATH;
-  permanentRedirect(p > 1 ? `${base}?page=${p}` : base);
+  const { cat } = await searchParams;
+  permanentRedirect(cat ? categoryHref(cat) : KT_PATH);
 }
