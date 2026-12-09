@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
-import { LoaderCircle, Phone, SendHorizontal, Sparkles, X } from "lucide-react";
+import { LoaderCircle, Phone, SendHorizontal, X } from "lucide-react";
 import { CallAction } from "./call-action";
 import { trackConversion } from "@/lib/google-ads";
 import { useHotline } from "./so-trang-uc";
@@ -323,9 +323,15 @@ export default function TroLyKhung({
       }
     >
       <div className="flex items-center gap-3 bg-gradient-to-br from-brand-600 to-brand-800 px-4 py-3 text-white">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15">
-          <Sparkles className="h-5 w-5" />
-        </span>
+        {/* eslint-disable-next-line @next/next/no-img-element -- cùng ảnh mascot 8 KB với nút nổi */}
+        <img
+          src="/images/mascot/tro-ly-mat.webp"
+          alt=""
+          width={36}
+          height={36}
+          decoding="async"
+          className="h-9 w-9 shrink-0 rounded-[50%_50%_14%_50%] bg-brand-50 ring-2 ring-white/70"
+        />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 text-[15px] font-bold leading-tight">
             Trợ lý AI Minh Thiện
