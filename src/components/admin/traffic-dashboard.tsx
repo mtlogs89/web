@@ -27,9 +27,15 @@ const EVENT_LABEL: Record<string, string> = {
   call: "Bấm gọi",
   "copy-phone": "Sao chép số (máy tính)",
   zalo: "Bấm Zalo",
-  form: "Gửi form",
+  form: "Để lại số",
+  "tra-cuu": "Tra cứu đơn (khách cũ)",
   "link-out": "Bấm link ra ngoài",
 };
+/**
+ * Form tra cứu đơn (/tra-cuu) là khách cũ gõ mã đơn xem hàng tới đâu, KHÔNG phải khách để số.
+ * Bộ đo trước 23/11/2026 ghi nó là "form" giống form để số, nên tách theo trang.
+ */
+const loai = (e: { type: string; path: string }) => (e.type === "form" && e.path.startsWith("/tra-cuu") ? "tra-cuu" : e.type);
 const KIND_LABEL: Record<string, string> = {
   user: "Có người hỏi AI → AI mở trang",
   search: "Lập chỉ mục để trích dẫn",
@@ -88,16 +94,18 @@ export async function TrafficDashboard({ days }: { days: number }) {
     source: string;
     refHost: string | null;
     device: string;
+    visitorId: string | null;
     visits: typeof visits;
     contacts: string[];
     quoted: boolean;
+    traCuu: boolean;
     duration: number;
   };
   const sessions = new Map<string, Session>();
   for (const v of visits) {
     let s = sessions.get(v.sessionId);
     if (!s) {
-      s = { id: v.sessionId, source: v.source, refHost: v.refHost, device: v.device, visits: [], contacts: [], quoted: false, duration: 0 };
+      s = { id: v.sessionId, source: v.source, refHost: v.refHost, device: v.device, visitorId: v.visitorId, visits: [], contacts: [], quoted: false, traCuu: false, duration: 0 };
       sessions.set(v.sessionId, s);
     }
     s.visits.push(v);
@@ -105,17 +113,29 @@ export async function TrafficDashboard({ days }: { days: number }) {
   }
   for (const e of events) {
     const s = sessions.get(e.sessionId);
-    if (s && CONTACT.has(e.type)) s.contacts.push(e.type);
+    const k = loai(e);
+    if (s && CONTACT.has(k)) s.contacts.push(k);
+    if (s && k === "tra-cuu") s.traCuu = true;
   }
   for (const a of quoteActions) {
     const s = a.sessionId ? sessions.get(a.sessionId) : undefined;
-    if (s) s.contacts.push(a.action === "lead" ? "form" : a.action === "call" ? "call" : "zalo");
+    if (s && a.action !== "seen") s.contacts.push(a.action === "lead" ? "form" : a.action === "call" ? "call" : "zalo");
   }
   for (const q of quotes) {
     const s = q.sessionId ? sessions.get(q.sessionId) : undefined;
     if (s) s.quoted = true;
   }
   const all = [...sessions.values()];
+  // Cùng 1 máy (visitorId trong localStorage) vào nhiều lần thì thành nhiều phiên → đánh số lần.
+  const lanCuaMay = new Map<string, number>();
+  const lan = new Map<string, number>();
+  for (const s of all) {
+    if (!s.visitorId) continue;
+    const n = (lanCuaMay.get(s.visitorId) ?? 0) + 1;
+    lanCuaMay.set(s.visitorId, n);
+    lan.set(s.id, n);
+  }
+  const soMay = new Set(all.map((s) => s.visitorId ?? s.id)).size;
   const contacted = (s: Session) => s.contacts.length > 0;
   const bounced = (s: Session) => s.visits.length === 1 && s.duration < 10;
 
@@ -157,15 +177,18 @@ export async function TrafficDashboard({ days }: { days: number }) {
     });
   }
   for (const e of events) {
-    if (CONTACT.has(e.type)) pages.get(e.path)?.contactSessions.add(e.sessionId);
+    if (CONTACT.has(loai(e))) pages.get(e.path)?.contactSessions.add(e.sessionId);
   }
   const pageRows = [...pages.values()].sort((a, b) => b.views - a.views);
 
   // ---- Bấm gì ----
   const clickMap = new Map<string, number>();
   for (const e of events) {
-    const k = `${EVENT_LABEL[e.type] ?? e.type} · ${e.label ?? ""}`;
-    clickMap.set(k, (clickMap.get(k) ?? 0) + 1);
+    const k = loai(e);
+    // Form không có id/tên thì bộ đo ghi nhãn "form" → ghi trang chứa form cho dễ biết form nào.
+    const where = !e.label || e.label === "form" ? shortPath(e.path) : e.label;
+    const key = k === "tra-cuu" ? EVENT_LABEL[k] : `${EVENT_LABEL[k] ?? k} · ${where}`;
+    clickMap.set(key, (clickMap.get(key) ?? 0) + 1);
   }
   const clicks = [...clickMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12);
 
@@ -197,6 +220,7 @@ export async function TrafficDashboard({ days }: { days: number }) {
   const totalViews = visits.length;
   const kpis = [
     { label: "Lượt khách (phiên)", value: all.length.toLocaleString("vi-VN") },
+    { label: "Người (máy khác nhau)", value: soMay.toLocaleString("vi-VN") },
     { label: "Lượt xem trang", value: totalViews.toLocaleString("vi-VN") },
     { label: "Thời gian TB / phiên", value: mmss(avg(all.map((s) => s.duration))) },
     { label: "Vào 1 trang rồi thoát < 10s", value: `${pct(all.filter(bounced).length, all.length)}%` },
@@ -229,7 +253,7 @@ export async function TrafficDashboard({ days }: { days: number }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {kpis.map((k) => (
           <div key={k.label} className="rounded-2xl border border-brand-50 bg-white p-4 shadow-sm">
             <div className="text-2xl font-black text-ink">{k.value}</div>
@@ -314,7 +338,7 @@ export async function TrafficDashboard({ days }: { days: number }) {
       </Card>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card title="Khách bấm gì" hint="Nút nằm ở đâu: floating-call/zalo = nút nổi góc màn hình.">
+        <Card title="Khách bấm gì" hint="Nút nằm ở đâu: floating-call/zalo = nút nổi góc màn hình. Tra cứu đơn = khách cũ xem hàng, không tính là liên hệ.">
           <ul className="space-y-2 text-sm">
             {clicks.map(([k, n]) => (
               <li key={k} className="flex justify-between gap-3"><span className="truncate text-ink-soft">{k}</span><span className="font-semibold text-ink">{n}</span></li>
@@ -329,6 +353,8 @@ export async function TrafficDashboard({ days }: { days: number }) {
               <li key={s.id} className="rounded-2xl bg-brand-50/50 p-3">
                 <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
                   <span>{giờ(s.visits[0].createdAt)}</span>·<span className="font-semibold text-ink">{SOURCE_LABEL[s.source] ?? s.source}</span>·<span>{s.device === "mobile" ? "📱" : "💻"}</span>
+                  {(lan.get(s.id) ?? 1) > 1 && <span className="rounded-full bg-slate-100 px-2 font-semibold text-ink-soft">cùng máy · lần {lan.get(s.id)}</span>}
+                  {s.traCuu && <span className="rounded-full bg-slate-100 px-2 font-semibold text-ink-soft">tra cứu đơn</span>}
                   {s.quoted && <span className="rounded-full bg-sun-100 px-2 font-semibold text-sun-600">tính cước</span>}
                   {s.contacts.length > 0 && <span className="rounded-full bg-coral-100 px-2 font-semibold text-coral-600">{[...new Set(s.contacts.map((c) => EVENT_LABEL[c] ?? c))].join(", ")}</span>}
                 </div>

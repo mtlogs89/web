@@ -102,12 +102,17 @@ export function SiteAnalytics() {
       try {
         const f = e.target as HTMLFormElement;
         if (f.closest("[data-no-track]")) return;
+        // Chỉ form có ô số điện thoại mới là khách để số (form Liên hệ, ô "Để số" ở bảng tính cước).
+        // Form tra cứu đơn = khách cũ xem hàng → ghi riêng. Form khác (khung chat AI…) không ghi.
+        const coSo = !!f.querySelector('input[type="tel"], input[name="phone"]');
+        const type = coSo ? "form" : location.pathname.startsWith("/tra-cuu") ? "tra-cuu" : null;
+        if (!type) return;
         send({
           k: "event",
           sid: store("session", "mt_quote_sid", uid),
           vid: (window as unknown as { __mtVisit?: string }).__mtVisit,
           path: location.pathname,
-          type: "form",
+          type,
           label: (f.closest("[id]")?.id || f.getAttribute("name") || "form").slice(0, 80),
         });
       } catch {

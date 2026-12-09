@@ -6,7 +6,7 @@ const SOURCES = new Set([
   "google-ads", "google", "chatgpt", "perplexity", "gemini", "copilot", "claude",
   "facebook", "zalo", "coccoc", "direct", "other",
 ]);
-const EVENTS = new Set(["call", "copy-phone", "zalo", "link-out", "form"]);
+const EVENTS = new Set(["call", "copy-phone", "zalo", "link-out", "form", "tra-cuu"]);
 
 const str = (v: unknown, max: number) => (typeof v === "string" && v ? v.slice(0, max) : null);
 const int = (v: unknown, max: number) => {
