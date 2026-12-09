@@ -47,3 +47,6 @@ next-env.d.ts
 prisma/*.db
 prisma/*.db.bak*
 __pycache__/
+
+# kết quả bộ chấm trợ lý (đoạn chat thử, chạy lại là có)
+/scripts/cham-theo-min/ket-qua/
