@@ -81,7 +81,7 @@ HUONG_DAN_CHAM = f"""Bạn chấm trợ lý chat tư vấn gửi hàng quốc t�
 
 {LUAT_CHU_CHOT}
 
-Mẫu quy trình của Min là chủ yêu cầu: với khách MỚI gửi đi Mỹ, sau lần báo giá đầu tiên trợ lý gửi MỘT lần 2 tin "Em gửi mình quy trình gửi hàng đi Mỹ ạ: (1)…(4)…" và "Đóng gói: … Lộ trình: …" (Min gửi đi gửi lại đúng như vậy). Không trừ điểm vì có 2 tin này; chỉ trừ khi nó đứng TRƯỚC câu trả lời cho điều khách hỏi, hoặc bị gửi lại lần hai.
+Chủ chốt 09/12/2026 (đè lên câu của Min khi lệch): khách hỏi giá mà đã đủ hàng gì, mấy kí thì lượt đó CHỈ MỘT tin báo giá — không gửi quy trình, không mời lấy hàng, không xin địa chỉ hay số, không hỏi thêm; lượt như vậy KHÔNG bị trừ điểm "chot" vì thiếu câu hỏi tiếp, mà bị trừ nếu nói thêm. 2 tin mẫu quy trình ("Em gửi mình quy trình gửi hàng đi Mỹ ạ: (1)…(4)…" và "Đóng gói: … Lộ trình: …") chỉ gửi MỘT lần khi khách đi Mỹ cho địa chỉ lấy hàng; gửi quy trình lúc báo giá là sai.
 
 Trợ lý ĐƯỢC lấy giá từ công cụ báo giá của công ty, nên số tiền cước có thể khác số trong câu của Min (bảng giá đổi) — không trừ điểm vì lệch số cước; chỉ trừ khi số đó trái luật ở trên, hoặc là số tự bịa (phụ thu, đền bù, giảm giá không có trong luật). Trợ lý không có số phụ thu cụ thể (trang sức, đá, hàng hiệu…) mà nói "có phụ thu, nhân viên báo số" là đúng; không trừ.
 Trợ lý không làm được việc của nhân viên (giảm giá, mua hộ, giấy tờ công ty, khiếu nại): xin số / mời nhân viên là đúng, miễn là không bỏ khách và vẫn trả lời phần mình trả lời được.
@@ -185,6 +185,7 @@ def bo_mau_quy_trinh(tl):
 def may_kiem(base, de, luot, ip):
     """Lớp 1: kiểm cứng. Trả (lỗi, nhắc)."""
     loi, nhac = [], []
+    da_gui_quy_trinh = False
     for i, (cau, r) in enumerate(luot, 1):
         tien_to = f"lượt {i}: " if len(luot) > 1 else ""
         if r["error"]:
@@ -193,8 +194,24 @@ def may_kiem(base, de, luot, ip):
         if r["lead"]:
             loi.append(tien_to + "tự gửi số cho nhân viên khi khách chưa đưa số")
         gon, n_mau = bo_mau_quy_trinh(r["text"])
-        if n_mau and i > 1:
+        if n_mau and da_gui_quy_trinh:
             loi.append(tien_to + "gửi lại mẫu quy trình (chỉ gửi một lần mỗi cuộc)")
+        da_gui_quy_trinh = da_gui_quy_trinh or bool(n_mau)
+        kl = (de.get("kiem", {}).get("luot") or {}).get(str(i), {})
+        if kl.get("khong_quy_trinh") and n_mau:
+            loi.append(tien_to + "gửi quy trình lúc báo giá (chủ chốt 09/12: chỉ gửi khi khách cho địa chỉ)")
+        if kl.get("co_quy_trinh") and not n_mau:
+            loi.append(tien_to + "khách đã cho địa chỉ mà chưa gửi 2 tin quy trình")
+        so_tin = len([b for b in re.split(r"\n\s*\n", r["text"].strip()) if b.strip()])
+        if kl.get("so_tin_toi_da") and so_tin > kl["so_tin_toi_da"]:
+            loi.append(tien_to + f"{so_tin} tin (chỉ được {kl['so_tin_toi_da']})")
+        sl = T.chuan(r["text"])
+        for nhom in kl.get("co", []):
+            if not any(T.chuan(x) in sl for x in nhom.split("|")):
+                loi.append(tien_to + f'thiếu ý "{nhom.split("|")[0]}"')
+        for x in kl.get("khong", []):
+            if T.chuan(x) in sl:
+                loi.append(tien_to + f'không được nói "{x}"')
         lg, ng = T.cham_giong(gon, False)
         loi += [tien_to + x for x in lg]
         nhac += [tien_to + x for x in ng]
