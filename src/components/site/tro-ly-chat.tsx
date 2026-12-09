@@ -32,7 +32,7 @@ export function TroLyNut({ banThu = false }: { banThu?: boolean }) {
         {mo ? <X className="h-6 w-6" /> : <Sparkles className="h-6 w-6" />}
         {!mo && (
           <span className="pointer-events-none absolute right-full mr-2 hidden whitespace-nowrap rounded-full bg-ink px-3 py-1.5 text-xs font-semibold text-white shadow-md sm:block">
-            Hỏi giá AI 24/7
+            Trợ lý AI
           </span>
         )}
       </button>
