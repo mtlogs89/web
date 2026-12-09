@@ -207,3 +207,70 @@ model SearchQuery {
   @@unique([day, query, page])
   @@index([day])
 }
+
+/// Khung chat trên web: trợ lý AI trả lời, nhân viên vào trả lời tiếp ngay trong khung (chủ chốt 23/11/2026).
+/// Một cuộc = một khách trên một trình duyệt; trình duyệt giữ id + khoa (mã bí mật) để đọc lại.
+model ChatCuoc {
+  id          String    @id @default(cuid())
+  khoa        String
+  /// ai: trợ lý đang trả lời · cho: khách đã để số/địa chỉ, chờ nhân viên · nhan-vien: nhân viên đang trả lời (AI im) · xong
+  trangThai   String    @default("ai")
+  ten         String?
+  sdt         String?
+  diaChi      String?
+  nhanVien    String?
+  /// Sales bấm "Tắt AI" (08/12/2026): AI im hẳn cho tới khi sales bấm "Bật lại AI" hoặc "Đánh dấu xong" — không tự trả lại sau 12 giờ.
+  aiTat       Boolean   @default(false)
+  ip          String?
+  trang       String?
+  /// Lần cuối báo Telegram cho sales — để gộp, không dội tin.
+  baoLuc      DateTime?
+  /// Tin khách mới nhất / lần cuối nhân viên mở xem.
+  khachMoiLuc DateTime?
+  nvXemLuc    DateTime?
+  /// web: khung chat trên website · zalo-oa: khách nhắn Zalo OA (cùng trợ lý, cùng màn nhân viên).
+  kenh        String    @default("web")
+  /// Zalo OA: id người dùng (sender.id) — mỗi khách Zalo một cuộc.
+  zaloId      String?   @unique
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  tin         ChatTin[]
+
+  @@index([updatedAt])
+}
+
+model ChatTin {
+  id        String   @id @default(cuid())
+  cuocId    String
+  cuoc      ChatCuoc @relation(fields: [cuocId], references: [id], onDelete: Cascade)
+  /// khach | ai | nhan-vien
+  vai       String
+  noiDung   String
+  tenNguoi  String?
+  /// Zalo OA: msg_id của tin — chặn trùng khi Zalo gửi lại sự kiện.
+  zaloMsgId String?  @unique
+  createdAt DateTime @default(now())
+
+  @@index([cuocId, createdAt])
+}
+
+/// Kết nối Zalo OA — một dòng (id "oa"). Khoá do Admin dán ở /admin/zalo-oa: không hiện lại, không ghi log.
+/// Refresh token chỉ dùng được một lần (Zalo trả cái mới mỗi lần làm mới), nên phải giữ trong DB, không để .env.
+model ZaloOa {
+  id           String    @id @default("oa")
+  /// Tắt thì vẫn nhận tin, lưu, báo nhân viên — chỉ không để trợ lý AI tự trả lời.
+  batTraLoi    Boolean   @default(false)
+  appId        String?
+  appSecret    String?
+  oaSecretKey  String?
+  accessToken  String?
+  refreshToken String?
+  hetHanLuc    DateTime?
+  refreshLuc   DateTime?
+  suKienLuc    DateTime?
+  guiLuc       DateTime?
+  loi          String?
+  loiLuc       DateTime?
+  baoLoiLuc    DateTime?
+  updatedAt    DateTime  @updatedAt
+}

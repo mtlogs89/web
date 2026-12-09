@@ -7,6 +7,7 @@
  * "gửi <mặt hàng> đi <nước> được không" — nhóm câu hỏi khách hỏi AI nhiều nhất.
  */
 import duLieu from "@/data/hang-tuyen.json";
+import chuChot from "@/data/hang-tuyen-chu-chot.json";
 
 export type TrangThai = "nhan" | "dieu-kien" | "khong" | "chua-ro";
 
@@ -20,7 +21,35 @@ export type MatHang = {
 
 export type TuyenHang = { ten: string; slug: string; hang: MatHang[] };
 
-export const TUYEN_HANG = duLieu as TuyenHang[];
+/**
+ * Quyết định chủ chốt sau file training (src/data/hang-tuyen-chu-chot.json), áp đè lên dữ liệu
+ * rút từ Excel — chạy lại script tạo JSON cũng không mất. "sua": sửa dòng có tên đó;
+ * "themTruoc": thêm dòng mới ngay trước dòng có tên đó (để khớp tìm kiếm trước dòng gần giống).
+ */
+type ChuChot = Partial<MatHang> & { tuyen: string; sua?: string; themTruoc?: string };
+
+function apChuChot(goc: TuyenHang[], ds: ChuChot[]): TuyenHang[] {
+  return goc.map((t) => {
+    const hang = [...t.hang];
+    for (const c of ds.filter((x) => x.tuyen === t.slug)) {
+      const { sua, themTruoc, ...truong } = c;
+      const moi = Object.fromEntries(
+        Object.entries(truong).filter(([k]) => k !== "tuyen" && !k.startsWith("_")),
+      ) as Partial<MatHang>;
+      if (sua) {
+        const i = hang.findIndex((h) => h.ten === sua);
+        if (i >= 0) hang[i] = { ...hang[i], ...moi };
+      } else if (themTruoc) {
+        const i = hang.findIndex((h) => h.ten === themTruoc);
+        const dong: MatHang = { ten: "", nhom: "", viDu: "", trangThai: "chua-ro", ghiChu: "", ...moi };
+        hang.splice(i >= 0 ? i : hang.length, 0, dong);
+      }
+    }
+    return { ...t, hang };
+  });
+}
+
+export const TUYEN_HANG = apChuChot(duLieu as TuyenHang[], chuChot as ChuChot[]);
 
 /** Ngày chủ xác nhận bảng hàng gửi được (commit 2c646d0). Sửa src/data/hang-tuyen.json thì đổi ngày này. */
 export const HANG_TUYEN_CAP_NHAT = "2026-09-20";

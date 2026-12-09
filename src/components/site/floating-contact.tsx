@@ -61,10 +61,12 @@ function HotlineButton({
 }
 
 // Mỗi trang chỉ 1 hotline: trang Úc -> Ms Vy, còn lại -> Ms Min (xem so-trang-uc).
-export function FloatingContact() {
+// children: nút thêm ở đầu cột — hiện là nút trợ lý AI khi bật TRO_LY_AI (xem layout).
+export function FloatingContact({ children }: { children?: React.ReactNode }) {
   const hotline = useHotline();
   return (
     <div id="floating-contact" className="fixed bottom-4 right-3 z-50 flex flex-col items-end gap-2 sm:bottom-5 sm:right-5 sm:gap-3">
+      {children}
       <HotlineButton
         id="floating-call"
         phone={hotline.phone}

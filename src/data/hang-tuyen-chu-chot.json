@@ -1,0 +1,67 @@
+[
+  {
+    "_ghiChu": "Chủ chốt 21/11/2026: \"đồ đông lạnh nhận nhé. 400k/kg chưa bao gồm thuế. Nhận được hải sản, tuyệt đối ko nhận thịt\"",
+    "tuyen": "my",
+    "sua": "Hải sản, thực phẩm đông lạnh",
+    "ten": "Hải sản đông lạnh",
+    "viDu": "tôm, cá, mực đông lạnh, hải sản đông lạnh",
+    "trangThai": "dieu-kien",
+    "ghiChu": "Nhận hải sản đông lạnh, đi 3-5 ngày, giá 400.000đ/kg chưa gồm thuế. Không nhận thịt."
+  },
+  {
+    "_ghiChu": "Chủ chốt 21/11/2026: \"tuyệt đối ko nhận thịt\" — thịt tươi, thịt đông lạnh. Thịt khô/lạp xưởng/chà bông đang chờ chủ trả lời nên giữ nguyên dòng cũ.",
+    "tuyen": "my",
+    "themTruoc": "Thịt khô, khô bò, lạp xưởng, chà bông",
+    "ten": "Thịt tươi, thịt đông lạnh (heo, bò, gà, vịt)",
+    "nhom": "THỰC PHẨM",
+    "viDu": "thịt heo, thịt bò, thịt gà, thịt vịt tươi hoặc đông lạnh",
+    "trangThai": "khong",
+    "ghiChu": "Tuyệt đối không nhận thịt tươi và thịt đông lạnh."
+  },
+  {
+    "_ghiChu": "Chủ chốt 21/11/2026: \"tạm thời tính 50k/kg cho mỹ phẩm\" (lib/pricing.ts đã cộng 50.000đ/kg)",
+    "tuyen": "my",
+    "sua": "Mỹ phẩm",
+    "ghiChu": "Phụ thu 50.000đ/kg."
+  },
+  {
+    "_ghiChu": "Chủ chốt 22/11/2026 về đồ làm từ thịt đã chế biến: \"nhận, và tư vấn rủi ro. loại bỏ phương án nói là ko nhận\". Không khuyên dừng gửi. Đặt sau dòng thịt tươi (dòng đó dùng tên cũ để chèn). | 07/12/2026: phụ thu theo kiện như bảng tuyến Mỹ hàng khó; hàng bị giữ huỷ thì Minh Thiện không chịu trách nhiệm.",
+    "tuyen": "my",
+    "sua": "Thịt khô, khô bò, lạp xưởng, chà bông",
+    "ten": "Thịt khô, khô bò, lạp xưởng, chà bông",
+    "viDu": "khô gà, khô heo, khô bò, thịt khô, lạp xưởng, chà bông, xúc xích đóng gói, thịt hộp, sản phẩm từ thịt đã chế biến",
+    "trangThai": "dieu-kien",
+    "ghiChu": "Nhận gửi, nhưng là hàng rủi ro: hải quan Mỹ có thể giữ lại huỷ, khi đó Minh Thiện không chịu trách nhiệm. Bên em đóng kiện riêng. Phụ thu theo kiện: dưới 5kg 130.000đ/kiện, 5–20kg 200.000đ/kiện, trên 21kg 10.000đ/kg."
+  },
+  {
+    "_ghiChu": "Chủ chốt 07/12/2026: phụ thu đồ làm từ thịt theo kiện, hàng bị giữ huỷ thì Minh Thiện không chịu trách nhiệm",
+    "tuyen": "my",
+    "sua": "Giò chả, chả lụa",
+    "trangThai": "dieu-kien",
+    "ghiChu": "Nhận gửi, nhưng là hàng rủi ro: hải quan Mỹ có thể giữ lại huỷ, khi đó Minh Thiện không chịu trách nhiệm. Bên em đóng kiện riêng. Phụ thu theo kiện: dưới 5kg 130.000đ/kiện, 5–20kg 200.000đ/kiện, trên 21kg 10.000đ/kg."
+  },
+  {
+    "_ghiChu": "Chủ chốt 07/12/2026: \"sâm và đông trùng hiếm lắm. cứ báo có phụ thu... nếu ko có hàng đi kèm thì ko nhận\"",
+    "tuyen": "my",
+    "sua": "Sâm, đông trùng hạ thảo",
+    "trangThai": "dieu-kien",
+    "ghiChu": "Có phụ thu, nhân viên báo mức cụ thể sau khi xem các món gửi kèm. Gửi riêng sâm, đông trùng mà không có hàng khác đi kèm thì không nhận."
+  },
+  {
+    "_ghiChu": "Chủ chốt 07/12/2026: \"Yến 1tr5/lạng. min 5 lạng. mất đền 30 triệu/kg\"",
+    "tuyen": "my",
+    "sua": "Yến sào",
+    "trangThai": "nhan",
+    "ghiChu": "Giá 1.500.000đ/lạng, gửi tối thiểu 5 lạng; thất lạc đền 30.000.000đ/kg."
+  },
+  {
+    "_ghiChu": "07/12/2026 chủ chưa chốt thuốc lào (trước vẫn gửi, phụ thu 650.000đ/kg): để nhân viên báo",
+    "tuyen": "my",
+    "themTruoc": "Thuốc lá",
+    "ten": "Thuốc lào",
+    "nhom": "KHÁC",
+    "viDu": "thuốc lào",
+    "trangThai": "chua-ro",
+    "ghiChu": "Nhân viên báo khi xem hàng."
+  }
+]

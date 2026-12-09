@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { LayoutDashboard, Newspaper, FolderOpen, Inbox, Package, LogOut, ExternalLink, Palette, Images, Globe, FileText, Calculator, Tag, Search } from "lucide-react";
+import { LayoutDashboard, Newspaper, FolderOpen, Inbox, Package, LogOut, ExternalLink, Palette, Images, Globe, FileText, Calculator, Tag, Search, MessagesSquare, MessageCircle } from "lucide-react";
+import { demCuocChuaXem } from "@/lib/chat-web";
 import { getAdminId } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { logout } from "../actions";
@@ -14,6 +15,8 @@ const menu = [
   { href: "/admin/thu-vien", label: "Thư viện ảnh", icon: Images },
   { href: "/admin/bai-viet", label: "Bài viết", icon: Newspaper },
   { href: "/admin/chuyen-muc", label: "Chuyên mục", icon: FolderOpen },
+  { href: "/admin/chat", label: "Chat với khách", icon: MessagesSquare },
+  { href: "/admin/zalo-oa", label: "Zalo OA", icon: MessageCircle },
   { href: "/admin/lead", label: "Yêu cầu báo giá", icon: Inbox },
   { href: "/admin/tu-khoa", label: "Từ khoá Google", icon: Search },
   { href: "/admin/tinh-cuoc", label: "Lượt tính cước", icon: Calculator },
@@ -26,6 +29,8 @@ export default async function PanelLayout({
   if (!(await getAdminId())) redirect("/admin/login");
 
   const newLeadCount = await prisma.lead.count({ where: { status: "Mới" } });
+  const chatChuaXem = await demCuocChuaXem();
+  const dem: Record<string, number> = { "/admin/lead": newLeadCount, "/admin/chat": chatChuaXem };
 
   return (
     <div className="flex min-h-screen bg-brand-50/40">
@@ -46,9 +51,9 @@ export default async function PanelLayout({
               className="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium text-ink-soft transition hover:bg-brand-50 hover:text-brand-700"
             >
               <m.icon className="h-5 w-5" /> {m.label}
-              {m.href === "/admin/lead" && newLeadCount > 0 && (
+              {(dem[m.href] ?? 0) > 0 && (
                 <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-coral-500 px-1.5 text-xs font-bold text-white">
-                  {newLeadCount}
+                  {dem[m.href]}
                 </span>
               )}
             </Link>
@@ -68,7 +73,8 @@ export default async function PanelLayout({
         </form>
       </aside>
 
-      <div className="flex-1">
+      {/* min-w-0: thanh menu điện thoại cuộn ngang trong khung của nó, không đẩy cả trang rộng ra. */}
+      <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between border-b border-brand-50 bg-white px-6 py-3 md:hidden">
           <span className="font-black text-brand-600">Quản trị Minh Thiện</span>
           <form action={logout}>
@@ -79,9 +85,9 @@ export default async function PanelLayout({
           {menu.map((m) => (
             <Link key={m.href} href={m.href} className="flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-ink-soft">
               {m.label}
-              {m.href === "/admin/lead" && newLeadCount > 0 && (
+              {(dem[m.href] ?? 0) > 0 && (
                 <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-coral-500 px-1 text-[10px] font-bold text-white">
-                  {newLeadCount}
+                  {dem[m.href]}
                 </span>
               )}
             </Link>

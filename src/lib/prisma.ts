@@ -7,7 +7,9 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 function createPrismaClient() {
-  const dbPath = path.join(process.cwd(), "prisma", "dev.db");
+  // Chỉ ở máy: MT_DB_FILE trỏ tới bản chép DB khác (vd. số liệu thật để xem thử bảng /admin).
+  const dbPath =
+    (process.env.NODE_ENV !== "production" && process.env.MT_DB_FILE) || path.join(process.cwd(), "prisma", "dev.db");
   const adapter = new PrismaBetterSqlite3({ url: `file:${dbPath}` });
   return new PrismaClient({ adapter });
 }
