@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { LoginForm } from "./login-form";
-import { getAdminId } from "@/lib/auth";
+import { layNguoiDung } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Đăng nhập quản trị", robots: { index: false } };
 
 export default async function AdminLoginPage() {
-  if (await getAdminId()) redirect("/admin");
+  const nd = await layNguoiDung();
+  if (nd) redirect(nd.vaiTro === "sales" ? "/admin/chat" : "/admin");
   return (
     <div className="mesh-bg flex min-h-screen items-center justify-center px-6">
       <div className="w-full max-w-sm rounded-3xl border border-brand-50 bg-white p-8 shadow-xl shadow-brand-500/10">

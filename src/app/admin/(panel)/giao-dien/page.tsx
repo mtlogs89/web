@@ -1,10 +1,12 @@
 import { prisma } from "@/lib/prisma";
 import { getHomeSettings } from "@/lib/settings";
 import { HomeForm } from "./home-form";
+import { chiAdmin } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export default async function GiaoDienPage() {
+  await chiAdmin(); // chỉ admin (chủ): tài khoản sales chỉ vào Chat + Yêu cầu báo giá (10/12/2026)
   const [settings, articles] = await Promise.all([
     getHomeSettings(),
     prisma.article.findMany({

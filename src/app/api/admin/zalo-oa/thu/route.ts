@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { getAdminId } from "@/lib/auth";
+import { layNguoiDung } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { docTin } from "@/lib/chat-web";
 import { khoaKy, layKetNoi, tinhChuKy } from "@/lib/zalo-oa";
@@ -17,7 +17,7 @@ function chan() {
 
 export async function POST(req: Request) {
   if (chan()) return Response.json({ error: "Chỉ dùng trên máy." }, { status: 404 });
-  if (!(await getAdminId())) return Response.json({ error: "Chưa đăng nhập." }, { status: 401 });
+  if ((await layNguoiDung())?.vaiTro !== "admin") return Response.json({ error: "Chỉ admin." }, { status: 401 });
   const b = (await req.json().catch(() => null)) as { zaloId?: unknown; ten?: unknown; text?: unknown; loai?: unknown } | null;
   const zaloId = typeof b?.zaloId === "string" && /^thu-[a-z0-9]{4,32}$/.test(b.zaloId) ? b.zaloId : null;
   const text = typeof b?.text === "string" ? b.text.trim().slice(0, 1500) : "";
@@ -75,7 +75,7 @@ export async function POST(req: Request) {
 
 export async function GET(req: Request) {
   if (chan()) return Response.json({ error: "Chỉ dùng trên máy." }, { status: 404 });
-  if (!(await getAdminId())) return Response.json({ error: "Chưa đăng nhập." }, { status: 401 });
+  if ((await layNguoiDung())?.vaiTro !== "admin") return Response.json({ error: "Chỉ admin." }, { status: 401 });
   const zaloId = new URL(req.url).searchParams.get("zaloId") ?? "";
   if (!/^thu-[a-z0-9]{4,32}$/.test(zaloId)) return Response.json({ error: "Sai mã khách thử." }, { status: 400 });
   const c = await prisma.chatCuoc.findUnique({ where: { zaloId } });

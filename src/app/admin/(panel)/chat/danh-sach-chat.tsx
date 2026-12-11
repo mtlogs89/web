@@ -17,6 +17,8 @@ type Cuoc = {
   cauCuoi: string | null;
   chuaXem: boolean;
   capNhat: string;
+  /** Tên sales phụ trách — chỉ admin nhận được (sales chỉ thấy khách của mình). */
+  phuTrach?: string | null;
 };
 
 const NHAN: Record<string, { chu: string; mau: string }> = {
@@ -69,6 +71,9 @@ export function DanhSachChat({ gon = false, tabMoi = false }: { gon?: boolean; t
           >
             <div className="flex flex-wrap items-center gap-2">
               <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${n.mau}`}>{n.chu}</span>
+              {c.phuTrach && (
+                <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700">Phụ trách: {c.phuTrach}</span>
+              )}
               <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${c.kenh === "zalo-oa" ? "bg-[#0068ff] text-white" : "bg-brand-50 text-brand-700"}`}>
                 {c.kenh === "zalo-oa" ? "Zalo OA" : "Web"}
               </span>

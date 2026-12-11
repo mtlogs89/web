@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { getAdminId } from "@/lib/auth";
+import { chiAdmin } from "@/lib/auth";
 import { cheDoTroLy } from "@/lib/tro-ly-ai";
 import { layKetNoi } from "@/lib/zalo-oa";
 import { XemThu } from "./xem-thu";
@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Xem thử: web và Zalo OA dùng chu
  */
 export default async function XemThuPage() {
   if (process.env.NODE_ENV === "production") notFound();
-  if (!(await getAdminId())) redirect("/admin/login");
+  await chiAdmin();
   const k = await layKetNoi();
   return <XemThu batTraLoiZalo={k.batTraLoi} cheDoWeb={cheDoTroLy()} />;
 }

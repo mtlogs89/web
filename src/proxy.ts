@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { COOKIE_PHIEN, docToken, salesDuocVao } from "@/lib/phien";
 
 /**
  * Link của web CMS cũ (vd /gui-hang-di-my/...-149.html, /thong-tin/..., /author/...)
@@ -17,6 +18,23 @@ const WEB_CU =
 
 export function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
+  // Trang quản trị: tài khoản sales chỉ vào Chat với khách + Yêu cầu báo giá (chủ dặn 10/12/2026). Chặn sớm theo
+  // vai trò ghi trong cookie; trang và thao tác vẫn tự kiểm vai trò trong DB. Gắn x-mt-duong để layout biết đường.
+  if (path === "/admin" || path.startsWith("/admin/") || path.startsWith("/api/admin/")) {
+    const phien = docToken(request.cookies.get(COOKIE_PHIEN)?.value);
+    if (phien?.vt === "sales" && !salesDuocVao(path)) {
+      if (path.startsWith("/api/")) {
+        return NextResponse.json({ error: "Tài khoản sales không dùng được chức năng này." }, { status: 403 });
+      }
+      const ve = request.nextUrl.clone();
+      ve.pathname = "/admin/chat";
+      ve.search = "";
+      return NextResponse.redirect(ve);
+    }
+    const h = new Headers(request.headers);
+    h.set("x-mt-duong", path);
+    return NextResponse.next({ request: { headers: h } });
+  }
   // Tác tử AI xin "Accept: text/markdown" → bản Markdown của đúng trang đó (route /md).
   // Trình duyệt thường không gửi header này nên vẫn nhận trang HTML như cũ.
   if (MD_PATH.test(path)) {
@@ -39,6 +57,10 @@ export function proxy(request: NextRequest) {
 export const config = {
   // Chỉ chạy trên các tiền tố của web cũ — không đụng trang mới.
   matcher: [
+    // Trang quản trị: phân quyền admin / sales (xem đầu hàm proxy).
+    "/admin",
+    "/admin/:path*",
+    "/api/admin/:path*",
     // Trang có bản Markdown cho tác tử AI (xem MD_PATH).
     "/",
     "/dich-vu/:slug",

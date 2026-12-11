@@ -5,6 +5,7 @@ import { cheDoTu, layKetNoi } from "@/lib/zalo-oa";
 import { batTatTraLoi } from "./actions";
 import { KhoaForm, RefreshForm } from "./forms";
 import { ThuNhanNhuKhach } from "./thu-nhan";
+import { chiAdmin } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,7 @@ function Dong({ dat, children }: { dat: boolean; children: React.ReactNode }) {
 }
 
 export default async function ZaloOaPage() {
+  await chiAdmin(); // chỉ admin (chủ): tài khoản sales chỉ vào Chat + Yêu cầu báo giá (10/12/2026)
   const k = await layKetNoi();
   const cheDo = cheDoTu(k);
   const webhook = `${site.url}/api/zalo-oa/webhook`;

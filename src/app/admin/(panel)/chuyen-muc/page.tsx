@@ -1,10 +1,12 @@
 import { FolderOpen, Plus, Trash2 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { saveCategory, deleteCategory } from "../../actions";
+import { chiAdmin } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export default async function CategoriesPage() {
+  await chiAdmin(); // chỉ admin (chủ): tài khoản sales chỉ vào Chat + Yêu cầu báo giá (10/12/2026)
   const [cats, counts] = await Promise.all([
     prisma.category.findMany({ orderBy: [{ order: "asc" }, { name: "asc" }] }),
     prisma.article.groupBy({ by: ["category"], _count: { _all: true } }),

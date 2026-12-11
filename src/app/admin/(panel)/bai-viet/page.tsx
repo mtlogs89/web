@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Plus, Pencil, ExternalLink } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { deleteArticle } from "../../actions";
+import { chiAdmin } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +11,7 @@ export default async function AdminArticles({
 }: {
   searchParams: Promise<{ cat?: string }>;
 }) {
+  await chiAdmin(); // chỉ admin (chủ): tài khoản sales chỉ vào Chat + Yêu cầu báo giá (10/12/2026)
   const { cat } = await searchParams;
   const activeCat = cat && cat.trim() ? cat.trim() : null;
 

@@ -3,10 +3,12 @@ import { destinations } from "@/lib/pricing";
 import { prisma } from "@/lib/prisma";
 import { ServiceCardsForm } from "./service-cards-form";
 import { CustomCardsForm } from "./custom-cards-form";
+import { chiAdmin } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminServiceCards() {
+  await chiAdmin(); // chỉ admin (chủ): tài khoản sales chỉ vào Chat + Yêu cầu báo giá (10/12/2026)
   const [systemCards, customCards, articles] = await Promise.all([
     getSystemCardsForAdmin(),
     getCustomCards(),

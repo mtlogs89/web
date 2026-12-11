@@ -1,67 +1,68 @@
 import "server-only";
-import crypto from "crypto";
+import { cache } from "react";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { prisma } from "@/lib/prisma";
+import { COOKIE_PHIEN, TUOI_PHIEN, createToken, verifyToken } from "@/lib/phien";
 
-const COOKIE = "mt_admin";
-const MAX_AGE = 60 * 60 * 24 * 7; // 7 ngày
+export { createToken, verifyToken };
 
-// Fail-closed: production thiếu secret thì từ chối, không dùng khoá mặc định
-// (ai biết khoá mặc định sẽ tự ký được cookie admin).
-function secret() {
-  const s = process.env.ADMIN_SESSION_SECRET;
-  if (s) return s;
-  if (process.env.NODE_ENV === "production") {
-    throw new Error("ADMIN_SESSION_SECRET chưa được cấu hình");
-  }
-  return "insecure-dev-secret";
-}
-
-function b64url(input: Buffer | string) {
-  return Buffer.from(input).toString("base64url");
-}
-
-export function createToken(userId: string): string {
-  const payload = b64url(JSON.stringify({ uid: userId, exp: Date.now() + MAX_AGE * 1000 }));
-  const sig = crypto.createHmac("sha256", secret()).update(payload).digest("base64url");
-  return `${payload}.${sig}`;
-}
-
-export function verifyToken(token: string | undefined): string | null {
-  if (!token || !token.includes(".")) return null;
-  const [payload, sig] = token.split(".");
-  const expected = crypto.createHmac("sha256", secret()).update(payload).digest("base64url");
-  if (
-    sig.length !== expected.length ||
-    !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))
-  ) {
-    return null;
-  }
-  try {
-    const data = JSON.parse(Buffer.from(payload, "base64url").toString());
-    if (typeof data.exp !== "number" || data.exp < Date.now()) return null;
-    return data.uid as string;
-  } catch {
-    return null;
-  }
-}
-
-export async function setSession(userId: string) {
+export async function setSession(userId: string, vaiTro = "admin") {
   const store = await cookies();
-  store.set(COOKIE, createToken(userId), {
+  store.set(COOKIE_PHIEN, createToken(userId, vaiTro), {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: MAX_AGE,
+    maxAge: TUOI_PHIEN,
   });
 }
 
 export async function clearSession() {
   const store = await cookies();
-  store.delete(COOKIE);
+  store.delete(COOKIE_PHIEN);
 }
 
+/** id tài khoản đang đăng nhập (chỉ kiểm chữ ký cookie, không hỏi DB). Phân quyền thì dùng layNguoiDung. */
 export async function getAdminId(): Promise<string | null> {
   const store = await cookies();
-  return verifyToken(store.get(COOKIE)?.value);
+  return verifyToken(store.get(COOKIE_PHIEN)?.value);
+}
+
+export type NguoiDung = { id: string; ten: string; vaiTro: "admin" | "sales" };
+
+/**
+ * Người đang đăng nhập, vai trò đọc trong DB (đổi vai trò hay xoá tài khoản là có hiệu lực ngay, không đợi
+ * cookie hết hạn). null = chưa đăng nhập hoặc tài khoản không còn. Mỗi request chỉ hỏi DB một lần.
+ */
+export const layNguoiDung = cache(async (): Promise<NguoiDung | null> => {
+  const id = await getAdminId();
+  if (!id) return null;
+  const u = await prisma.adminUser.findUnique({ where: { id }, select: { id: true, name: true, username: true, vaiTro: true } });
+  if (!u) return null;
+  return {
+    id: u.id,
+    ten: u.name && u.name !== "Admin" ? u.name : u.username,
+    vaiTro: u.vaiTro === "sales" ? "sales" : "admin",
+  };
+});
+
+/** Trang / thao tác chỉ admin (chủ): chưa đăng nhập → /admin/login; sales → /admin/chat. */
+export async function chiAdmin(): Promise<NguoiDung> {
+  const nd = await layNguoiDung();
+  if (!nd) redirect("/admin/login");
+  if (nd.vaiTro !== "admin") redirect("/admin/chat");
+  return nd;
+}
+
+/** Trang / thao tác cho cả admin lẫn sales (Chat với khách, Yêu cầu báo giá). */
+export async function nhanVien(): Promise<NguoiDung> {
+  const nd = await layNguoiDung();
+  if (!nd) redirect("/admin/login");
+  return nd;
+}
+
+/** Sales chỉ đụng được khách chia cho mình; admin đụng được hết. */
+export function duocXem(nd: NguoiDung, salesId: string | null | undefined): boolean {
+  return nd.vaiTro === "admin" || (!!salesId && salesId === nd.id);
 }

@@ -3,10 +3,12 @@ import { prisma } from "@/lib/prisma";
 import { gallery } from "@/lib/gallery";
 import { deleteGalleryImage, moveGalleryImage } from "../../actions";
 import { AddGalleryForm } from "./add-form";
+import { chiAdmin } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminGallery() {
+  await chiAdmin(); // chỉ admin (chủ): tài khoản sales chỉ vào Chat + Yêu cầu báo giá (10/12/2026)
   const images = await prisma.galleryImage.findMany({
     orderBy: [{ sort: "asc" }, { createdAt: "asc" }],
   });

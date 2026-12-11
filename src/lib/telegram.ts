@@ -1,3 +1,4 @@
+import { tenSales } from "@/lib/chia-sales";
 // Gửi tin Telegram cho chủ khi có lead mới. Chỉ gọi sendMessage — không polling,
 // không đụng tới webhook/bot xử lý "Quản lý chi tiêu" bên app logistics.
 const ADMIN_LEAD_URL = "https://minhthienlogs.com/admin/lead";
@@ -9,6 +10,8 @@ export async function notifyNewLead(lead: {
   weight?: string | null;
   cargoType?: string | null;
   message?: string | null;
+  /** Sales được chia khách này (lib/chia-sales.ts) — ghi tên để đúng người gọi lại liền. */
+  salesId?: string | null;
 }) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_LEAD_CHAT_ID;
@@ -26,6 +29,7 @@ export async function notifyNewLead(lead: {
     lead.weight && `⚖️ Cân nặng: ${lead.weight}`,
     lead.cargoType && `📦 Loại hàng: ${lead.cargoType}`,
     lead.message && `💬 ${lead.message}`,
+    lead.salesId && `🧑‍💼 Phụ trách: ${(await tenSales(lead.salesId)) ?? "?"}`,
     `🕒 ${gio}`,
     `👉 ${ADMIN_LEAD_URL}`,
   ].filter(Boolean);

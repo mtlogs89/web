@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { generateThumbnail } from "@/lib/ai-thumbnail";
-import { getAdminId } from "@/lib/auth";
+import { layNguoiDung } from "@/lib/auth";
 
 export const maxDuration = 120; // vẽ ảnh mất ~30-60s
 
 export async function POST(request: NextRequest) {
   // Gọi OpenAI tốn tiền: chỉ admin đã đăng nhập hoặc script có ARTICLE_API_KEY.
-  const adminId = await getAdminId();
+  // Tài khoản sales không được (chỉ chat + báo giá, 10/12/2026).
+  const adminId = (await layNguoiDung())?.vaiTro === "admin";
   const key = request.headers.get("x-api-key");
   const isValidKey = !!process.env.ARTICLE_API_KEY && key === process.env.ARTICLE_API_KEY;
   if (!adminId && !isValidKey) {

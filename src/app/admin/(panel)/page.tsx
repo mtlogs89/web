@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Newspaper, Inbox, Package, Plus } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { TrafficDashboard } from "@/components/admin/traffic-dashboard";
+import { chiAdmin } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +11,7 @@ export default async function AdminDashboard({
 }: {
   searchParams: Promise<{ d?: string }>;
 }) {
+  await chiAdmin(); // chỉ admin (chủ): tài khoản sales chỉ vào Chat + Yêu cầu báo giá (10/12/2026)
   const d = Number((await searchParams).d);
   const days = [1, 7, 30].includes(d) ? d : 7;
   const [articles, published, leadsNew, orders, recentLeads] = await Promise.all([

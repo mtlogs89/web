@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { pingIndexNow } from "@/lib/indexnow";
-import { setSession, clearSession, getAdminId } from "@/lib/auth";
+import { setSession, clearSession, chiAdmin, nhanVien, duocXem } from "@/lib/auth";
 import { HOME_DEFAULTS, type HomeSettingKey } from "@/lib/settings";
 import { services } from "@/lib/site";
 import { type CustomCard } from "@/lib/service-cards";
@@ -44,8 +44,9 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
   if (!user || !(await bcrypt.compare(password, user.password))) {
     return { ok: false, message: "Sai tài khoản hoặc mật khẩu." };
   }
-  await setSession(user.id);
-  redirect("/admin");
+  await setSession(user.id, user.vaiTro);
+  // Sales chỉ vào Chat với khách + Yêu cầu báo giá (chủ dặn 10/12/2026).
+  redirect(user.vaiTro === "sales" ? "/admin/chat" : "/admin");
 }
 
 export async function logout() {
@@ -53,10 +54,10 @@ export async function logout() {
   redirect("/admin/login");
 }
 
+/** Mọi thao tác ở đây chỉ admin (chủ) — tài khoản sales bị chuyển về /admin/chat. Riêng cập nhật yêu cầu báo giá thì
+ * sales làm được với khách chia cho mình (updateLeadStatus). */
 async function ensureAdmin() {
-  const id = await getAdminId();
-  if (!id) redirect("/admin/login");
-  return id;
+  return (await chiAdmin()).id;
 }
 
 export async function addGalleryImage(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -398,10 +399,14 @@ export async function deleteArticle(formData: FormData) {
 }
 
 export async function updateLeadStatus(formData: FormData) {
-  await ensureAdmin();
+  const nd = await nhanVien();
   const id = String(formData.get("id") || "");
   const status = String(formData.get("status") || "Mới");
-  if (id) await prisma.lead.update({ where: { id }, data: { status } });
+  if (!id) return;
+  // Sales chỉ cập nhật khách chia cho mình; admin cập nhật được hết.
+  const lead = await prisma.lead.findUnique({ where: { id }, select: { salesId: true } });
+  if (!lead || !duocXem(nd, lead.salesId)) return;
+  await prisma.lead.update({ where: { id }, data: { status } });
   revalidatePath("/admin/lead");
 }
 

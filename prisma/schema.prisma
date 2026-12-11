@@ -73,7 +73,13 @@ model Lead {
   cargoType String?
   message   String?
   status    String   @default("Mới")
+  /// Sales phụ trách (AdminUser.id, vaiTro "sales") — tự chia xoay vòng khi khách mới để số (chủ dặn 10/12/2026).
+  salesId   String?
+  /// Khách để số từ trong cuộc chat nào (thì theo luôn sales của cuộc chat đó).
+  cuocId    String?
   createdAt DateTime @default(now())
+
+  @@index([salesId])
 }
 
 model AdminUser {
@@ -81,6 +87,8 @@ model AdminUser {
   username  String   @unique
   password  String
   name      String   @default("Admin")
+  /// "admin": toàn quyền · "sales": chỉ Chat với khách + Yêu cầu báo giá, chỉ thấy khách chia cho mình (10/12/2026).
+  vaiTro    String   @default("admin")
   createdAt DateTime @default(now())
 }
 
@@ -221,6 +229,8 @@ model ChatCuoc {
   nhanVien    String?
   /// Sales bấm "Tắt AI" (08/12/2026): AI im hẳn cho tới khi sales bấm "Bật lại AI" hoặc "Đánh dấu xong" — không tự trả lại sau 12 giờ.
   aiTat       Boolean   @default(false)
+  /// Sales phụ trách (AdminUser.id) — tự chia xoay vòng khi có cuộc chat mới (10/12/2026).
+  salesId     String?
   ip          String?
   trang       String?
   /// Lần cuối báo Telegram cho sales — để gộp, không dội tin.
@@ -237,6 +247,7 @@ model ChatCuoc {
   tin         ChatTin[]
 
   @@index([updatedAt])
+  @@index([salesId])
 }
 
 model ChatTin {

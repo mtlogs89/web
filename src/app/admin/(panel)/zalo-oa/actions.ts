@@ -1,14 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getAdminId } from "@/lib/auth";
+import { layNguoiDung } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { datRefreshToken } from "@/lib/zalo-oa";
 
 export type KetQuaForm = { ok: boolean; message: string } | null;
 
 async function canAdmin() {
-  if (!(await getAdminId())) throw new Error("Chưa đăng nhập.");
+  // Khoá Zalo OA chỉ admin (chủ) đụng được, sales không (10/12/2026).
+  if ((await layNguoiDung())?.vaiTro !== "admin") throw new Error("Chỉ admin.");
 }
 
 /** Lưu khoá lấy ở developers.zalo.me. Ô để trống thì giữ nguyên khoá cũ; khoá đã lưu không bao giờ hiện lại. */

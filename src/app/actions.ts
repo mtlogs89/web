@@ -2,6 +2,7 @@
 
 import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { chonSales } from "@/lib/chia-sales";
 import { notifyNewLead } from "@/lib/telegram";
 
 export type LeadState = { ok: boolean; message: string } | null;
@@ -22,12 +23,14 @@ export async function submitLead(_prev: LeadState, formData: FormData): Promise<
   const cargoType = String(formData.get("cargoType") || "") || null;
   const message = String(formData.get("message") || "") || null;
 
+  // Tự chia cho sales xoay vòng (lib/chia-sales.ts, chủ dặn 10/12/2026).
+  const salesId = await chonSales();
   await prisma.lead.create({
-    data: { name, phone, route, weight, cargoType, message },
+    data: { name, phone, route, weight, cargoType, message, salesId },
   });
 
   // Báo Telegram chạy nền sau khi trả lời khách — có thử lại tới ~2 phút khi mạng chập.
-  after(() => notifyNewLead({ name, phone, route, weight, cargoType, message }));
+  after(() => notifyNewLead({ name, phone, route, weight, cargoType, message, salesId }));
 
   return {
     ok: true,
@@ -80,7 +83,8 @@ export async function submitQuoteLead(
     .filter(Boolean)
     .join(" · ");
 
-  await prisma.lead.create({ data: { name, phone, route, weight, cargoType, message } });
+  const salesId = await chonSales();
+  await prisma.lead.create({ data: { name, phone, route, weight, cargoType, message, salesId } });
 
   try {
     await prisma.quoteAction.create({
@@ -97,7 +101,7 @@ export async function submitQuoteLead(
   }
 
   // Báo Telegram chạy nền sau khi trả lời khách — có thử lại tới ~2 phút khi mạng chập.
-  after(() => notifyNewLead({ name, phone, route, weight, cargoType, message }));
+  after(() => notifyNewLead({ name, phone, route, weight, cargoType, message, salesId }));
 
   const h = gioViet();
   return {

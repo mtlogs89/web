@@ -1,6 +1,8 @@
 import "server-only";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { after } from "next/server";
+import type { NguoiDung } from "@/lib/auth";
+import { bangTenSales, chonSales, tenSales } from "@/lib/chia-sales";
 import { prisma } from "@/lib/prisma";
 import { site } from "@/lib/site";
 import { guiTelegram } from "@/lib/telegram";
@@ -47,7 +49,8 @@ export async function layCuoc(id: unknown, khoa: unknown) {
 
 export async function taoCuoc(ip: string, trang: string | null) {
   return prisma.chatCuoc.create({
-    data: { khoa: randomBytes(24).toString("hex"), ip, trang: trang?.slice(0, 200) || null },
+    // Tự chia cho sales xoay vòng (lib/chia-sales.ts, chủ dặn 10/12/2026).
+    data: { khoa: randomBytes(24).toString("hex"), ip, trang: trang?.slice(0, 200) || null, salesId: await chonSales() },
   });
 }
 
@@ -99,7 +102,9 @@ export async function layHoacTaoCuocZalo(zaloId: string) {
   const cu = await prisma.chatCuoc.findUnique({ where: { zaloId } });
   if (cu) return { cuoc: cu, moi: false };
   try {
-    const c = await prisma.chatCuoc.create({ data: { khoa: randomBytes(24).toString("hex"), kenh: "zalo-oa", zaloId } });
+    const c = await prisma.chatCuoc.create({
+      data: { khoa: randomBytes(24).toString("hex"), kenh: "zalo-oa", zaloId, salesId: await chonSales() },
+    });
     return { cuoc: c, moi: true };
   } catch (e) {
     // Hai tin đầu tới cùng lúc: tin sau dùng cuộc tin trước vừa tạo.
@@ -156,6 +161,7 @@ export async function baoKhachNhan(cuocId: string, cau: string, laTinDau: boolea
     `🗨️ "${cau.slice(0, 300)}"`,
     c.sdt && `📞 ${c.sdt}`,
     c.trang && `📄 Đang xem: ${c.trang}`,
+    await dongPhuTrach(c.salesId),
     `🕒 ${gioVN()}`,
     `👉 Vào trả lời: ${linkAdmin(c.id)}`,
   ].filter(Boolean);
@@ -177,6 +183,7 @@ export async function goiNhanVien(cuocId: string, lyDo: string, cau: string) {
     cau && `🗨️ "${cau}"`,
     c.sdt && `📞 ${c.sdt}`,
     c.trang && `📄 Đang xem: ${c.trang}`,
+    await dongPhuTrach(c.salesId),
     `🕒 ${gioVN()}`,
     `👉 Vào trả lời: ${linkAdmin(cuocId)}`,
   ].filter(Boolean);
@@ -205,10 +212,17 @@ export async function baoCanLayHang(
     `📞 ${k.sdt}`,
     k.diaChi && `📍 ${k.diaChi}`,
     k.tomTat && `💬 ${k.tomTat}`,
+    await dongPhuTrach(c.salesId),
     `🕒 ${gioVN()}`,
     `👉 Vào trả lời: ${linkAdmin(cuocId)}`,
   ].filter(Boolean);
   await bao(dong.join("\n"), "báo khách cần lấy hàng");
+}
+
+/** Dòng "Phụ trách" trong tin báo sales — ai được chia khách này thì vào trả lời (10/12/2026). */
+async function dongPhuTrach(salesId: string | null | undefined): Promise<string | null> {
+  const ten = await tenSales(salesId);
+  return ten ? `🧑‍💼 Phụ trách: ${ten}` : null;
 }
 
 /** Gửi tin Zalo OA cho khách không được (mã hết hạn, khách quá 7 ngày chưa tương tác…): báo nhân viên trả lời tay — tối đa 1 lần / 30 phút. */
@@ -221,6 +235,7 @@ export async function baoLoiGuiZalo(cuocId: string, loi: string) {
     "⚠️ Zalo OA không gửi được tin cho khách — vào trả lời tay trên Zalo OA",
     c?.ten && `👤 ${c.ten}`,
     `❗ ${loi.slice(0, 200)}`,
+    await dongPhuTrach(c?.salesId),
     `🕒 ${gioVN()}`,
     `👉 Xem cuộc chat: ${linkAdmin(cuocId)}`,
     `🔧 Kết nối: ${site.url}/admin/zalo-oa`,
@@ -244,12 +259,19 @@ export type CuocTomTat = {
   cauCuoi: string | null;
   chuaXem: boolean;
   capNhat: string;
+  /** Tên sales phụ trách — chỉ gửi cho admin (sales chỉ thấy khách của mình). */
+  phuTrach: string | null;
 };
 
-/** Danh sách cuộc chat 7 ngày gần nhất, cuộc khách đang chờ lên đầu. */
-export async function dsCuoc(): Promise<CuocTomTat[]> {
+/**
+ * Danh sách cuộc chat 7 ngày gần nhất, cuộc khách đang chờ lên đầu.
+ * Sales chỉ thấy cuộc chia cho mình; admin thấy hết, kèm tên sales phụ trách (chủ dặn 10/12/2026).
+ */
+export async function dsCuoc(nd?: NguoiDung | null): Promise<CuocTomTat[]> {
+  const laSales = nd?.vaiTro === "sales";
+  const tenTheoId = laSales ? null : await bangTenSales();
   const ds = await prisma.chatCuoc.findMany({
-    where: { updatedAt: { gt: new Date(Date.now() - 7 * 86_400_000) } },
+    where: { updatedAt: { gt: new Date(Date.now() - 7 * 86_400_000) }, ...(laSales ? { salesId: nd.id } : {}) },
     orderBy: { updatedAt: "desc" },
     take: 200,
     include: { tin: { where: { vai: "khach" }, orderBy: { createdAt: "asc" } } },
@@ -268,14 +290,15 @@ export async function dsCuoc(): Promise<CuocTomTat[]> {
     cauCuoi: c.tin[c.tin.length - 1]?.noiDung ?? null,
     chuaXem: Boolean(c.khachMoiLuc && (!c.nvXemLuc || c.khachMoiLuc > c.nvXemLuc)),
     capNhat: c.updatedAt.toISOString(),
+    phuTrach: tenTheoId && c.salesId ? (tenTheoId.get(c.salesId) ?? null) : null,
   }));
   const hang = (c: CuocTomTat) => (c.trangThai === "cho" ? 0 : c.chuaXem && c.trangThai !== "xong" ? 1 : 2);
   return out.sort((a, b) => hang(a) - hang(b));
 }
 
 /** Số cuộc khách nhắn mà chưa nhân viên nào xem — hiện ở menu admin. */
-export async function demCuocChuaXem(): Promise<number> {
-  return (await dsCuoc()).filter((c) => c.chuaXem && c.trangThai !== "xong").length;
+export async function demCuocChuaXem(nd?: NguoiDung | null): Promise<number> {
+  return (await dsCuoc(nd)).filter((c) => c.chuaXem && c.trangThai !== "xong").length;
 }
 
 export async function tenAdmin(adminId: string): Promise<string> {

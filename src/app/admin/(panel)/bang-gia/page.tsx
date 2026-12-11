@@ -1,10 +1,12 @@
 import { destinations } from "@/lib/pricing";
 import { getPriceOverrides } from "@/lib/price-tables";
 import { PriceTableForm } from "./price-form";
+import { chiAdmin } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export default async function BangGiaPage() {
+  await chiAdmin(); // chỉ admin (chủ): tài khoản sales chỉ vào Chat + Yêu cầu báo giá (10/12/2026)
   const overrides = await getPriceOverrides();
 
   // Chỉ tuyến dùng bảng theo mốc cân mới nạp được từ file.

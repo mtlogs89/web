@@ -2,12 +2,14 @@ import { MapPin } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { OrderForm } from "./order-form";
 import { addOrderEvent, deleteOrder } from "../../actions";
+import { chiAdmin } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 const statuses = ["Đã tiếp nhận", "Đã xuất kho", "Đang vận chuyển", "Đang giao", "Đã giao", "Sự cố"];
 
 export default async function AdminOrders() {
+  await chiAdmin(); // chỉ admin (chủ): tài khoản sales chỉ vào Chat + Yêu cầu báo giá (10/12/2026)
   const orders = await prisma.order.findMany({
     orderBy: { createdAt: "desc" },
     include: { events: { orderBy: { at: "desc" } } },

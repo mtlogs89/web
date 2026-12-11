@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { TOPICS, detectTopic, toSlugWords } from "@/lib/topics";
+import { chiAdmin } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -84,6 +85,7 @@ const td = "px-2 py-2 align-top";
 const tdR = td + " text-right tabular-nums";
 
 export default async function TuKhoaPage({ searchParams }: { searchParams: Promise<{ d?: string; t?: string }> }) {
+  await chiAdmin(); // chỉ admin (chủ): tài khoản sales chỉ vào Chat + Yêu cầu báo giá (10/12/2026)
   const sp = await searchParams;
   const days = PERIODS.includes(Number(sp.d)) ? Number(sp.d) : 28;
   const topicKey = sp.t ?? "";

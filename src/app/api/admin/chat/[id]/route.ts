@@ -1,4 +1,4 @@
-import { getAdminId } from "@/lib/auth";
+import { duocXem, layNguoiDung } from "@/lib/auth";
 import { danhDauDaXem, docTin, doiTrangThai, layCuocAdmin, nhanVienTraLoi, tatAi, tenAdmin } from "@/lib/chat-web";
 
 export const dynamic = "force-dynamic";
@@ -7,10 +7,12 @@ type Ctx = { params: Promise<{ id: string }> };
 
 /** Nhân viên đọc cuộc chat (đánh dấu đã xem — khỏi nhắc Telegram trong lúc đang theo dõi). */
 export async function GET(req: Request, { params }: Ctx) {
-  if (!(await getAdminId())) return Response.json({ error: "Chưa đăng nhập." }, { status: 401 });
+  const nd = await layNguoiDung();
+  if (!nd) return Response.json({ error: "Chưa đăng nhập." }, { status: 401 });
   const { id } = await params;
   const c = await layCuocAdmin(id);
-  if (!c) return Response.json({ error: "Không có cuộc chat này." }, { status: 404 });
+  // Sales mở cuộc của người khác: trả như không có (không lộ là có cuộc đó).
+  if (!c || !duocXem(nd, c.salesId)) return Response.json({ error: "Không có cuộc chat này." }, { status: 404 });
   await danhDauDaXem(id);
   const { khoa: _khoa, ...cuoc } = c;
   void _khoa;
@@ -19,10 +21,12 @@ export async function GET(req: Request, { params }: Ctx) {
 
 /** POST { noiDung } gửi tin cho khách; { hanhDong: "tat-ai" | "tra-ai" | "xong" } tắt AI để tự nhắn, bật lại AI, hoặc đóng cuộc. */
 export async function POST(req: Request, { params }: Ctx) {
-  const adminId = await getAdminId();
-  if (!adminId) return Response.json({ error: "Chưa đăng nhập." }, { status: 401 });
+  const nd = await layNguoiDung();
+  if (!nd) return Response.json({ error: "Chưa đăng nhập." }, { status: 401 });
+  const adminId = nd.id;
   const { id } = await params;
-  if (!(await layCuocAdmin(id))) return Response.json({ error: "Không có cuộc chat này." }, { status: 404 });
+  const c = await layCuocAdmin(id);
+  if (!c || !duocXem(nd, c.salesId)) return Response.json({ error: "Không có cuộc chat này." }, { status: 404 });
   const b = (await req.json().catch(() => null)) as { noiDung?: unknown; hanhDong?: unknown } | null;
   if (b?.hanhDong === "tat-ai") {
     await tatAi(id, await tenAdmin(adminId));

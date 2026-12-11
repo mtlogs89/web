@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 import sharp from "sharp";
-import { getAdminId } from "@/lib/auth";
+import { layNguoiDung } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +26,8 @@ function slugify(text: string): string {
 
 export async function POST(req: Request) {
   // Cho phép: admin đã đăng nhập (cookie mt_admin hợp lệ) HOẶC có API key hợp lệ
-  const adminId = await getAdminId();
+  // Tài khoản sales không được (chỉ chat + báo giá, 10/12/2026).
+  const adminId = (await layNguoiDung())?.vaiTro === "admin";
   const key = req.headers.get("x-api-key");
   const isValidKey = process.env.ARTICLE_API_KEY && key === process.env.ARTICLE_API_KEY;
 

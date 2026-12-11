@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { LayoutDashboard, Newspaper, FolderOpen, Inbox, Package, LogOut, ExternalLink, Palette, Images, Globe, FileText, Calculator, Tag, Search, MessagesSquare, MessageCircle } from "lucide-react";
 import { demCuocChuaXem } from "@/lib/chat-web";
-import { getAdminId } from "@/lib/auth";
+import { layNguoiDung } from "@/lib/auth";
+import { salesDuocVao } from "@/lib/phien";
 import { prisma } from "@/lib/prisma";
 import { logout } from "../actions";
 
@@ -26,16 +28,22 @@ const menu = [
 export default async function PanelLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  if (!(await getAdminId())) redirect("/admin/login");
+  const nd = await layNguoiDung();
+  if (!nd) redirect("/admin/login");
+  // Sales chỉ vào Chat với khách + Yêu cầu báo giá. proxy.ts đã chặn sớm theo cookie; đây kiểm lại theo vai trò
+  // trong DB. Không biết đường (thiếu x-mt-duong) thì coi như không được vào — đóng chặt hơn là mở nhầm.
+  const laSales = nd.vaiTro === "sales";
+  if (laSales && !salesDuocVao((await headers()).get("x-mt-duong") ?? "")) redirect("/admin/chat");
+  const menuCuaToi = laSales ? menu.filter((m) => m.href === "/admin/chat" || m.href === "/admin/lead") : menu;
 
-  const newLeadCount = await prisma.lead.count({ where: { status: "Mới" } });
-  const chatChuaXem = await demCuocChuaXem();
+  const newLeadCount = await prisma.lead.count({ where: { status: "Mới", ...(laSales ? { salesId: nd.id } : {}) } });
+  const chatChuaXem = await demCuocChuaXem(nd);
   const dem: Record<string, number> = { "/admin/lead": newLeadCount, "/admin/chat": chatChuaXem };
 
   return (
     <div className="flex min-h-screen bg-brand-50/40">
       <aside className="hidden w-60 shrink-0 flex-col border-r border-brand-50 bg-white p-5 md:flex">
-        <Link href="/admin" className="flex items-center gap-2.5">
+        <Link href={laSales ? "/admin/chat" : "/admin"} className="flex items-center gap-2.5">
           <span className="flex items-center -space-x-1.5">
             <span className="h-3.5 w-3.5 rounded-full bg-coral-500" />
             <span className="h-3.5 w-3.5 rounded-full bg-sun-400" />
@@ -43,8 +51,11 @@ export default async function PanelLayout({
           </span>
           <span className="font-black text-brand-600">Quản trị</span>
         </Link>
+        <p className="mt-2 text-sm text-ink-muted">
+          Đang đăng nhập: <span className="font-semibold text-ink">{nd.ten}</span>
+        </p>
         <nav className="mt-8 flex flex-1 flex-col gap-1">
-          {menu.map((m) => (
+          {menuCuaToi.map((m) => (
             <Link
               key={m.href}
               href={m.href}
@@ -76,13 +87,13 @@ export default async function PanelLayout({
       {/* min-w-0: thanh menu điện thoại cuộn ngang trong khung của nó, không đẩy cả trang rộng ra. */}
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between border-b border-brand-50 bg-white px-6 py-3 md:hidden">
-          <span className="font-black text-brand-600">Quản trị Minh Thiện</span>
+          <span className="font-black text-brand-600">{laSales ? nd.ten : "Quản trị Minh Thiện"}</span>
           <form action={logout}>
             <button className="text-sm font-medium text-coral-600">Đăng xuất</button>
           </form>
         </div>
         <nav className="flex gap-1 overflow-x-auto border-b border-brand-50 bg-white px-4 py-2 md:hidden">
-          {menu.map((m) => (
+          {menuCuaToi.map((m) => (
             <Link key={m.href} href={m.href} className="flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-ink-soft">
               {m.label}
               {(dem[m.href] ?? 0) > 0 && (

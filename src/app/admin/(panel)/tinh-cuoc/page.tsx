@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { QuoteCharts } from "@/components/admin/quote-charts";
 import { Calculator, Users, Phone, TrendingUp, MessageCircle, UserCheck } from "lucide-react";
+import { chiAdmin } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -67,6 +68,7 @@ function The({
 }
 
 export default async function TinhCuocPage() {
+  await chiAdmin(); // chỉ admin (chủ): tài khoản sales chỉ vào Chat + Yêu cầu báo giá (10/12/2026)
   const now = new Date();
   const homNay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const bayNgay = new Date(homNay.getTime() - 6 * 86400000);

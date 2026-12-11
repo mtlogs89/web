@@ -10,6 +10,7 @@ import { EU_COUNTRIES } from "@/lib/eu-countries";
 import { BAO_CHI, TOPLIST } from "@/lib/bao-chi";
 import { laySoGiao, dongTheoTuyen, cauTomTat, type SoGiao } from "@/lib/delivery-stats";
 import { rateLimit } from "@/lib/rate-limit";
+import { chonSales } from "@/lib/chia-sales";
 import { notifyNewLead } from "@/lib/telegram";
 import { baoCanLayHang } from "@/lib/chat-web";
 
@@ -730,7 +731,14 @@ export const CONG_CU: CongCu[] = [
       // Bảng Lead chưa có cột địa chỉ — ghi vào message để nhân viên thấy cả trên admin lẫn Telegram.
       const message = `[${nguon}]${diaChi ? ` 📍 Lấy hàng tại: ${diaChi}.` : ""}${loiNhan ? ` ${loiNhan}` : ""}`;
 
-      await prisma.lead.create({ data: { name, phone, route, weight, cargoType, message } });
+      // Để số trong cuộc chat thì đi theo sales của cuộc chat đó; ngoài chat (MCP, API) thì chia xoay vòng (10/12/2026).
+      const cuocCua = ctx.cuocId
+        ? await prisma.chatCuoc.findUnique({ where: { id: ctx.cuocId }, select: { salesId: true } })
+        : null;
+      const salesId = cuocCua?.salesId ?? (await chonSales());
+      await prisma.lead.create({
+        data: { name, phone, route, weight, cargoType, message, salesId, cuocId: ctx.cuocId ?? null },
+      });
       if (ctx.cuocId) {
         // Khung chat trên web: gắn số/địa chỉ vào cuộc chat, báo sales "vào chat ngay" kèm link (thay cho báo lead thường).
         await baoCanLayHang(ctx.cuocId, {
@@ -740,7 +748,7 @@ export const CONG_CU: CongCu[] = [
           tomTat: [route, weight, cargoType, loiNhan].filter(Boolean).join(" · ") || null,
         });
       } else if (process.env.NODE_ENV === "production") {
-        after(() => notifyNewLead({ name, phone, route, weight, cargoType, message }));
+        after(() => notifyNewLead({ name, phone, route, weight, cargoType, message, salesId }));
       } else {
         // Chạy thử trên máy: không bắn Telegram thật cho nhân viên.
         console.info("[cong-ai] (dev) đã lưu lead, bỏ qua báo Telegram");
