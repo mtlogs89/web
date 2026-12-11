@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { LayoutDashboard, Newspaper, FolderOpen, Inbox, Package, LogOut, ExternalLink, Palette, Images, Globe, FileText, Calculator, Tag, Search, MessagesSquare, MessageCircle } from "lucide-react";
+import { LayoutDashboard, Newspaper, FolderOpen, Inbox, Package, LogOut, ExternalLink, Palette, Images, Globe, FileText, Calculator, Tag, Search, MessagesSquare, MessageCircle, Users } from "lucide-react";
 import { demCuocChuaXem } from "@/lib/chat-web";
 import { layNguoiDung } from "@/lib/auth";
 import { salesDuocVao } from "@/lib/phien";
@@ -23,6 +23,7 @@ const menu = [
   { href: "/admin/tu-khoa", label: "Từ khoá Google", icon: Search },
   { href: "/admin/tinh-cuoc", label: "Lượt tính cước", icon: Calculator },
   { href: "/admin/don-hang", label: "Đơn hàng", icon: Package },
+  { href: "/admin/tai-khoan", label: "Tài khoản", icon: Users },
 ];
 
 export default async function PanelLayout({

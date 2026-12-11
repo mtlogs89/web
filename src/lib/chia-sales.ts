@@ -23,7 +23,7 @@ export async function dsSales(): Promise<Sales[]> {
 }
 
 /** 0 giờ hôm nay theo giờ Việt Nam (UTC+7), dạng UTC để so với createdAt. */
-function dauNgayVN(): Date {
+export function dauNgayVN(): Date {
   const vn = new Date(Date.now() + 7 * 3_600_000);
   vn.setUTCHours(0, 0, 0, 0);
   return new Date(vn.getTime() - 7 * 3_600_000);
