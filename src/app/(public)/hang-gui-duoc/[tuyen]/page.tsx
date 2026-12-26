@@ -14,6 +14,7 @@ import { SERVICE_ROUTE } from "@/lib/transit";
 import { HANG_TUYEN_CAP_NHAT } from "@/lib/hang-tuyen";
 import { RSS_ALTERNATE } from "@/lib/rss";
 import { LICH_BAY } from "@/lib/lich-bay";
+import { TRANG_MAT_HANG_MY } from "@/lib/trang-mat-hang-my";
 import { TUYEN_HANG, TUYEN_CHUYEN_MUC, NHAN, type MatHang, type TrangThai, cauTraLoi, demTheoTrangThai, layTuyen, tenTuyen } from "@/lib/hang-tuyen";
 
 /**
@@ -48,28 +49,6 @@ const BAI_THOI_GIAN: Record<string, string> = {
   nhat: "gui-hang-di-nhat-mat-bao-lau",
   han: "gui-hang-di-han-mat-bao-lau",
 };
-
-/**
- * 14 trang riêng "gửi <mặt hàng> đi Mỹ" (bản Ms Min, /tin-tuc/<slug>) — trước 26/12/2026 không trang
- * nào trên web dẫn tới nên Google khó thấy. KHÔNG thêm /van-chuyen-hang-di-my hay link ngắn /<slug>:
- * đó là trang quảng cáo, mang số điện thoại khác.
- */
-const TRANG_MAT_HANG_MY: [slug: string, ten: string][] = [
-  ["gui-yen-di-my", "Yến sào"],
-  ["gui-kho-ca-di-my", "Khô cá"],
-  ["gui-tom-kho-di-my", "Tôm khô"],
-  ["gui-thuoc-tay-di-my", "Thuốc tây"],
-  ["gui-cu-kieu-di-my", "Củ kiệu"],
-  ["gui-hat-dua-di-my", "Hạt dưa"],
-  ["gui-hoa-gia-di-my", "Hoa giả"],
-  ["gui-thanh-gia-di-my", "Thánh giá"],
-  ["gui-tuong-chua-di-my", "Tượng Chúa"],
-  ["gui-son-mong-tay-di-my", "Sơn móng tay"],
-  ["gui-son-gel-di-my", "Sơn gel"],
-  ["gui-den-led-di-my", "Đèn LED"],
-  ["gui-bang-quang-cao-di-my", "Bảng quảng cáo"],
-  ["gui-hang-cong-kenh-di-my", "Hàng cồng kềnh"],
-];
 
 const KIEU: Record<TrangThai, { vien: string; nen: string; chu: string; Icon: typeof Check }> = {
   nhan: { vien: "border-brand-100", nen: "bg-brand-50", chu: "text-brand-700", Icon: Check },
@@ -238,7 +217,8 @@ export default async function TrangHangTuyen({ params }: { params: Promise<{ tuy
         {nhoms.map((n) => (
           <div key={n.ten} className="mt-8">
             <h2 className="text-xl font-black text-ink">{n.ten}</h2>
-            <div className="mt-3 overflow-x-auto rounded-3xl border border-brand-50 bg-white shadow-sm">
+            {/* relative: chữ sr-only trong bảng là absolute, thiếu nó thì chữ tràn khỏi khung và cả trang trượt ngang trên điện thoại. */}
+            <div className="relative mt-3 overflow-x-auto rounded-3xl border border-brand-50 bg-white shadow-sm">
               <table className="w-full min-w-[640px] text-left">
                 <thead>
                   <tr className="border-b border-brand-50 bg-brand-50/40">
@@ -261,13 +241,13 @@ export default async function TrangHangTuyen({ params }: { params: Promise<{ tuy
           <nav aria-label="Hướng dẫn riêng từng mặt hàng" className="mt-10">
             <h2 className="text-xl font-black text-ink">Hướng dẫn riêng từng mặt hàng đi Mỹ</h2>
             <ul className="mt-3 flex flex-wrap gap-2">
-              {TRANG_MAT_HANG_MY.map(([slug, tenHang]) => (
+              {TRANG_MAT_HANG_MY.map(({ slug, ten: tenHang }) => (
                 <li key={slug}>
                   <a
                     href={`/tin-tuc/${slug}`}
                     className="inline-block rounded-full border border-brand-100 px-3 py-1.5 text-sm font-semibold text-brand-700 hover:bg-brand-50"
                   >
-                    Gửi {tenHang.charAt(0).toLowerCase() + tenHang.slice(1)} đi Mỹ
+                    Gửi {tenHang} đi Mỹ
                   </a>
                 </li>
               ))}

@@ -6,7 +6,7 @@ import { getServicePageConfigs } from "@/lib/service-pages";
 import { prisma } from "@/lib/prisma";
 import { EMPTY_BODY } from "@/lib/articles";
 import { TUYEN_HANG } from "@/lib/hang-tuyen";
-import landingMatHang from "@/data/landing-mat-hang.json";
+import { TRANG_MAT_HANG_MY } from "@/lib/trang-mat-hang-my";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Landing mặt hàng có 2 bản: /tin-tuc/<slug> (Ms Min — bản cho Google xếp hạng) và
     // /tin-tuc/<slug>-dung (Dũng — CHỈ chạy quảng cáo, canonical trỏ về bản Ms Min; chủ chốt 16/11/2026).
     // Link ngắn /<slug> vẫn 301 sang bản Dũng cho quảng cáo — sitemap không khai link ngắn đó.
-    ...landingMatHang.map((s) => `/tin-tuc/${s}`), ...POLICY_PAGES.map((p) => `/${p.slug}`)].map(
+    ...TRANG_MAT_HANG_MY.map((t) => `/tin-tuc/${t.slug}`), ...POLICY_PAGES.map((p) => `/${p.slug}`)].map(
     (path) => ({
       url: `${site.url}${path}`,
       lastModified: now,

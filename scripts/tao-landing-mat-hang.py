@@ -3,7 +3,7 @@ Sinh các landing "gửi <mặt hàng> đi Mỹ" từ khuôn public/van-chuyen-h
 
 Mỗi trang ra public/<slug>/index.html, dùng chung ảnh, pixel, GTM, ô tính giá và đo
 lường với trang khuôn — chỉ thay chữ theo mặt hàng. Danh sách slug ghi ra
-src/data/landing-mat-hang.json để next.config.ts (rewrite) và sitemap.ts đọc chung.
+src/data/landing-mat-hang.json để next.config.ts (rewrite) đọc. Sitemap đọc src/lib/trang-mat-hang-my.ts.
 
 Sửa trang khuôn (đổi giá RATE, đổi số, sửa FAQ chung…) thì chạy lại:
     python3 scripts/tao-landing-mat-hang.py
