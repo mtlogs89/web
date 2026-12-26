@@ -55,7 +55,7 @@ export async function generateMetadata({
       title: article.metaTitle || article.title,
       description: article.metaDescription || article.excerpt || undefined,
       url,
-      images: article.coverImage ? [article.coverImage] : undefined,
+      images: [article.coverImage || "/images/og-cover.jpg"],
     },
   };
 }

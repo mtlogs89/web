@@ -29,21 +29,16 @@ export const metadata: Metadata = {
     "nhập hàng Trung Quốc",
     "Minh Thiện Logistics",
   ],
+  // Thẻ chia sẻ Facebook/Zalo: KHÔNG khai title, description ở đây, Next tự lấy của từng trang.
+  // Khai cứng thì trang nào chia sẻ cũng hiện thành trang chủ. "./" là địa chỉ của chính trang đó.
   openGraph: {
     type: "website",
     locale: "vi_VN",
     siteName: site.name,
-    title: `${site.name} — Gửi hàng đi Mỹ, Úc, Canada, Châu Âu từ TP.HCM`,
-    description: site.description,
-    url: site.url,
+    url: "./",
     images: [{ url: "/images/og-cover.jpg", width: 1200, height: 630, alt: site.name }],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: `${site.name} — Gửi hàng đi Mỹ, Úc, Canada, Châu Âu từ TP.HCM`,
-    description: site.description,
-    images: ["/images/og-cover.jpg"],
-  },
+  twitter: { card: "summary_large_image" },
   alternates: { canonical: site.url },
   robots: { index: true, follow: true },
 };

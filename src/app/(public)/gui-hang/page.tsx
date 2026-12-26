@@ -11,14 +11,6 @@ const url = `${site.url}/gui-hang`;
 export const metadata: Metadata = {
   // Không khai thì ăn theo layout: canonical trỏ về trang chủ, Google coi trang này là bản trùng.
   alternates: { canonical: url },
-  openGraph: {
-    type: "website",
-    locale: "vi_VN",
-    siteName: site.name,
-    title: "Gửi hàng đi quốc tế",
-    url,
-    images: [{ url: "/images/og-cover.jpg", width: 1200, height: 630, alt: site.name }],
-  },
   title: "Gửi hàng đi quốc tế",
   description:
     "Dịch vụ gửi hàng đi Mỹ, Úc, Canada, Châu Âu, Nhật Bản, Hàn Quốc và hơn 200 quốc gia của Minh Thiện Logistics.",
