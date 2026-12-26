@@ -148,6 +148,10 @@ body {
   color: var(--color-ink);
   font-weight: 700;
 }
+/* Khung do donHtml (article-content.tsx) bọc quanh bảng: bảng rộng thì cuộn trong khung, không kéo cả trang. */
+.prose-mt .bang-cuon { overflow-x: auto; margin: 1.25rem 0; }
+.prose-mt .bang-cuon > table { margin: 0; }
+.prose-mt pre { overflow-x: auto; }
 .prose-mt iframe[src*="youtube"] {
   max-width: 100%;
   border-radius: 16px;

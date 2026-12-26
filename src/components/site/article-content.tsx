@@ -22,10 +22,13 @@ const chuThuan = (html: string) => html.replace(/<[^>]*>/g, "").replace(/\s+/g, 
  * Dọn HTML bài viết lúc hiện ra, không đụng dữ liệu gốc:
  * - Trang đã có H1 là tên bài → H1 trống trong thân bài thì bỏ, H1 có chữ thì hạ xuống H2.
  * - Ảnh thiếu mô tả (hoặc alt trống) → lấy tiêu đề mục đứng ngay trước ảnh, không có thì dùng `moTa`.
+ * - Bảng → bọc khung tự cuộn (.bang-cuon trong globals.css). Bảng rộng hơn màn hình mà không có khung thì cả
+ *   trang trượt ngang trên điện thoại, đẩy nút Gọi và Zalo ra ngoài màn hình (114 bài bị tới 26/12/2026).
  */
 function donHtml(html: string, moTa: string): string {
   let muc = "";
   return html
+    .replace(/<table\b[\s\S]*?<\/table>/gi, (bang) => `<div class="bang-cuon">${bang}</div>`)
     .replace(/<h1\b([^>]*)>([\s\S]*?)<\/h1>/gi, (_m, attr, chu) =>
       chuThuan(chu) || /<img\b/i.test(chu) ? `<h2${attr}>${chu}</h2>` : "",
     )
