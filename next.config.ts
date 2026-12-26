@@ -31,6 +31,12 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async redirects() {
+    return [
+      // 12 bài về Hàn Quốc dẫn tới địa chỉ này nhưng trang dịch vụ tên là gui-hang-di-han (sửa 26/12/2026).
+      { source: "/dich-vu/gui-hang-di-han-quoc", destination: "/dich-vu/gui-hang-di-han", permanent: true },
+    ];
+  },
   async rewrites() {
     return ["van-chuyen-hang-di-my", ...landingMatHang].map((slug) => ({
       source: `/${slug}`,

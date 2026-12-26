@@ -41,6 +41,36 @@ export async function generateMetadata({ params }: { params: Promise<{ tuyen: st
   };
 }
 
+/** Bài nói kỹ về thời gian của từng tuyến. */
+const BAI_THOI_GIAN: Record<string, string> = {
+  uc: "gui-hang-di-uc-mat-bao-lau",
+  canada: "gui-hang-di-canada-mat-bao-lau",
+  nhat: "gui-hang-di-nhat-mat-bao-lau",
+  han: "gui-hang-di-han-mat-bao-lau",
+};
+
+/**
+ * 14 trang riêng "gửi <mặt hàng> đi Mỹ" (bản Ms Min, /tin-tuc/<slug>) — trước 26/12/2026 không trang
+ * nào trên web dẫn tới nên Google khó thấy. KHÔNG thêm /van-chuyen-hang-di-my hay link ngắn /<slug>:
+ * đó là trang quảng cáo, mang số điện thoại khác.
+ */
+const TRANG_MAT_HANG_MY: [slug: string, ten: string][] = [
+  ["gui-yen-di-my", "Yến sào"],
+  ["gui-kho-ca-di-my", "Khô cá"],
+  ["gui-tom-kho-di-my", "Tôm khô"],
+  ["gui-thuoc-tay-di-my", "Thuốc tây"],
+  ["gui-cu-kieu-di-my", "Củ kiệu"],
+  ["gui-hat-dua-di-my", "Hạt dưa"],
+  ["gui-hoa-gia-di-my", "Hoa giả"],
+  ["gui-thanh-gia-di-my", "Thánh giá"],
+  ["gui-tuong-chua-di-my", "Tượng Chúa"],
+  ["gui-son-mong-tay-di-my", "Sơn móng tay"],
+  ["gui-son-gel-di-my", "Sơn gel"],
+  ["gui-den-led-di-my", "Đèn LED"],
+  ["gui-bang-quang-cao-di-my", "Bảng quảng cáo"],
+  ["gui-hang-cong-kenh-di-my", "Hàng cồng kềnh"],
+];
+
 const KIEU: Record<TrangThai, { vien: string; nen: string; chu: string; Icon: typeof Check }> = {
   nhan: { vien: "border-brand-100", nen: "bg-brand-50", chu: "text-brand-700", Icon: Check },
   "dieu-kien": { vien: "border-sun-100", nen: "bg-sun-50", chu: "text-sun-600", Icon: AlertTriangle },
@@ -157,6 +187,14 @@ export default async function TrangHangTuyen({ params }: { params: Promise<{ tuy
             <Clock className="mt-0.5 h-5 w-5 shrink-0 text-sun-600" />
             <span>
               <b className="text-ink">Thời gian đi {ten}:</b> {thoiGian}.
+              {BAI_THOI_GIAN[t.slug] && (
+                <>
+                  {" "}
+                  <Link href={`/tin-tuc/${BAI_THOI_GIAN[t.slug]}`} className="font-semibold text-brand-700 underline">
+                    Xem lịch trình từng chặng
+                  </Link>
+                </>
+              )}
             </span>
           </p>
         )}
@@ -218,6 +256,24 @@ export default async function TrangHangTuyen({ params }: { params: Promise<{ tuy
             </div>
           </div>
         ))}
+
+        {t.slug === "my" && (
+          <nav aria-label="Hướng dẫn riêng từng mặt hàng" className="mt-10">
+            <h2 className="text-xl font-black text-ink">Hướng dẫn riêng từng mặt hàng đi Mỹ</h2>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {TRANG_MAT_HANG_MY.map(([slug, tenHang]) => (
+                <li key={slug}>
+                  <a
+                    href={`/tin-tuc/${slug}`}
+                    className="inline-block rounded-full border border-brand-100 px-3 py-1.5 text-sm font-semibold text-brand-700 hover:bg-brand-50"
+                  >
+                    Gửi {tenHang.charAt(0).toLowerCase() + tenHang.slice(1)} đi Mỹ
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
 
         <div className="mt-10 rounded-3xl border border-brand-50 bg-white p-6 shadow-sm">
           <h2 className="text-xl font-black text-ink">Gửi hàng đi {ten} hết bao nhiêu?</h2>

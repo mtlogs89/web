@@ -16,6 +16,30 @@ const TOKEN_RE = /<p>\s*\[\[tinh-cuoc\]\]\s*<\/p>|\[\[tinh-cuoc\]\]/g;
 /** Ảnh trong bài chỉ tải khi khách cuộn tới. */
 const lazyImg = (html: string) => html.replace(/<img /g, '<img loading="lazy" decoding="async" ');
 
+const chuThuan = (html: string) => html.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+
+/**
+ * Dọn HTML bài viết lúc hiện ra, không đụng dữ liệu gốc:
+ * - Trang đã có H1 là tên bài → H1 trống trong thân bài thì bỏ, H1 có chữ thì hạ xuống H2.
+ * - Ảnh thiếu mô tả (hoặc alt trống) → lấy tiêu đề mục đứng ngay trước ảnh, không có thì dùng `moTa`.
+ */
+function donHtml(html: string, moTa: string): string {
+  let muc = "";
+  return html
+    .replace(/<h1\b([^>]*)>([\s\S]*?)<\/h1>/gi, (_m, attr, chu) =>
+      chuThuan(chu) || /<img\b/i.test(chu) ? `<h2${attr}>${chu}</h2>` : "",
+    )
+    .replace(/<h[2-4]\b[^>]*>([\s\S]*?)<\/h[2-4]>|<img\b[^>]*>/gi, (m, chu) => {
+      if (chu !== undefined) {
+        muc = chuThuan(chu) || muc;
+        return m;
+      }
+      if (/\salt=("[^"]*[^"\s][^"]*"|'[^']*[^'\s][^']*')/i.test(m)) return m;
+      const alt = (muc || moTa).replace(/"/g, "&quot;");
+      return m.replace(/\salt(=("[^"]*"|'[^']*'))?(?=[\s/>])/i, "").replace(/^<img/i, () => `<img alt="${alt}"`);
+    });
+}
+
 /** Chuyên mục bài → tuyến mặc định cho công cụ tính chèn giữa bài. */
 export function destFromCategory(category: string): { destKey?: string; country: string } {
   const map: Record<string, string> = {
@@ -45,7 +69,7 @@ export function ArticleContent({
   phone?: string | null;
 }) {
   // Regex không có nhóm bắt nên split trả về đúng các đoạn nằm giữa các mã.
-  const parts = html.split(TOKEN_RE);
+  const parts = donHtml(html, `Gửi hàng đi ${country}`).split(TOKEN_RE);
 
   return (
     <>

@@ -6,7 +6,19 @@ import { site } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
+const url = `${site.url}/thu-vien`;
+
 export const metadata: Metadata = {
+  // Không khai thì ăn theo layout: canonical trỏ về trang chủ, Google coi trang này là bản trùng.
+  alternates: { canonical: url },
+  openGraph: {
+    type: "website",
+    locale: "vi_VN",
+    siteName: site.name,
+    title: "Thư viện hàng thật khách đã gửi",
+    url,
+    images: [{ url: "/images/og-cover.jpg", width: 1200, height: 630, alt: site.name }],
+  },
   title: "Thư viện hàng thật khách đã gửi",
   description: `Hình ảnh thực tế các kiện hàng khách đã gửi đi quốc tế qua ${site.name}: thực phẩm, đặc sản, quà tặng, hàng kinh doanh được đóng gói chuẩn.`,
 };

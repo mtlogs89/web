@@ -6,7 +6,19 @@ import { CallAction } from "@/components/site/call-action";
 import { serviceContent } from "@/lib/service-content";
 import { site } from "@/lib/site";
 
+const url = `${site.url}/nhap-hang`;
+
 export const metadata: Metadata = {
+  // Không khai thì ăn theo layout: canonical trỏ về trang chủ, Google coi trang này là bản trùng.
+  alternates: { canonical: url },
+  openGraph: {
+    type: "website",
+    locale: "vi_VN",
+    siteName: site.name,
+    title: "Nhập hàng & mua hộ quốc tế",
+    url,
+    images: [{ url: "/images/og-cover.jpg", width: 1200, height: 630, alt: site.name }],
+  },
   title: "Nhập hàng & mua hộ quốc tế",
   description:
     "Nhập hàng Trung Quốc, Thái Lan, Âu – Mỹ và mua hộ Taobao, 1688, Amazon. Thanh toán hộ, kiểm hàng, ship tận nơi cùng Minh Thiện Logistics.",
