@@ -31,7 +31,7 @@ export function PolicyView({ slug }: { slug: string }) {
               name: p.title,
               description: p.description,
               inLanguage: "vi-VN",
-              dateModified: POLICY_UPDATED_ISO,
+              dateModified: p.updated?.iso ?? POLICY_UPDATED_ISO,
               isPartOf: { "@id": `${site.url}/#website` },
               about: { "@id": `${site.url}/#organization` },
               publisher: { "@id": `${site.url}/#organization` },
@@ -47,7 +47,7 @@ export function PolicyView({ slug }: { slug: string }) {
       <section className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-6 py-12 lg:grid-cols-[1fr_280px]">
         <article>
           <p className="text-sm text-ink-muted">
-            Cập nhật lần cuối: {POLICY_UPDATED} · {site.legalName} · MST {site.taxId}
+            Cập nhật lần cuối: {p.updated?.text ?? POLICY_UPDATED} · {site.legalName} · MST {site.taxId}
           </p>
           <div className="prose-mt mt-4" dangerouslySetInnerHTML={{ __html: p.html }} />
         </article>

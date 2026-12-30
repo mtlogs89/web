@@ -95,7 +95,7 @@ const homeFaqs = [
     q: "Mất hàng hoặc hư hỏng thì đền thế nào?",
     // Khớp từng chữ với /chinh-sach-den-bu-bao-hiem (src/lib/chinh-sach.ts). Trước 21/11/2026
     // ghi "tối đa 100 USD" — lệch chính sách công bố.
-    a: "Không mua bảo hiểm: hoàn cước của phần hàng bị ảnh hưởng và đền tiền hàng 121.000đ/kg, phần tiền hàng tối đa 5.000.000đ. Có mua bảo hiểm (phí 20% giá trị hàng khai báo, báo trước khi gửi): đền 100% giá trị hàng đã khai. Mỗi kiện đều được cân trước mặt khách và chụp ảnh để đối chiếu về sau. Chi tiết ở trang Chính sách đền bù và bảo hiểm.",
+    a: "Không mua bảo hiểm: hoàn cước của phần hàng bị ảnh hưởng và đền tiền hàng 121.000đ/kg, phần tiền hàng tối đa 5.000.000đ. Riêng yến gửi đi Mỹ, nếu mất hàng thì đền 30.000.000đ/kg. Có mua bảo hiểm (phí 20% giá trị hàng khai báo, báo trước khi gửi): đền 100% giá trị hàng đã khai. Mỗi kiện đều được cân trước mặt khách và chụp ảnh để đối chiếu về sau. Chi tiết ở trang Chính sách đền bù và bảo hiểm.",
   },
   {
     q: "Theo dõi đơn hàng ở đâu?",

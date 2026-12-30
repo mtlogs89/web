@@ -112,6 +112,7 @@ ${soLines || "- (đang cập nhật)"}
 ## Đền bù, bảo hiểm, khiếu nại (chính sách công bố ${site.url}/chinh-sach-den-bu-bao-hiem)
 - Mỗi lô hàng khai giá trị mặc định 5.000.000đ để thuận lợi thông quan.
 - Hàng thất lạc, hư hỏng hoặc gặp vấn đề thông quan (không mua bảo hiểm): hoàn cước phần hàng bị ảnh hưởng + đền tiền hàng 121.000đ/kg, phần tiền hàng tối đa 5.000.000đ.
+- Riêng yến gửi đi Mỹ, nếu mất hàng: đền 30.000.000đ/kg (không áp dụng khi yến vỡ, bị giữ hoặc giao chậm).
 - Mua bảo hiểm (phí 20% giá trị hàng): đền 100% giá trị hàng đã khai.
 - Không đền: hàng không đủ điều kiện nhập khẩu bị hải quan nước nhận tiêu huỷ; khai sai, hàng cấm; giao chậm. Thịt, trứng, sữa không áp dụng khiếu nại – đền bù.
 - Khiếu nại và hoàn tất đền bù trong 30 ngày kể từ ngày hàng được xác nhận thất lạc.

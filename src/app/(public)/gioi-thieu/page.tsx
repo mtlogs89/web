@@ -86,7 +86,7 @@ const faqs = [
   },
   {
     q: "Hàng bị thất lạc hoặc hư hỏng thì được đền thế nào?",
-    a: "Nếu khách không mua bảo hiểm, Minh Thiện hoàn cước phần hàng bị ảnh hưởng và đền tiền hàng 121.000đ/kg, phần tiền hàng tối đa 5.000.000đ. Nếu khách mua bảo hiểm (phí 20% giá trị hàng), Minh Thiện đền 100% giá trị hàng đã khai. Thịt, trứng, sữa không áp dụng khiếu nại – đền bù.",
+    a: "Nếu khách không mua bảo hiểm, Minh Thiện hoàn cước phần hàng bị ảnh hưởng và đền tiền hàng 121.000đ/kg, phần tiền hàng tối đa 5.000.000đ. Riêng yến gửi đi Mỹ, nếu mất hàng thì đền 30.000.000đ/kg. Nếu khách mua bảo hiểm (phí 20% giá trị hàng), Minh Thiện đền 100% giá trị hàng đã khai. Thịt, trứng, sữa không áp dụng khiếu nại – đền bù.",
   },
   {
     q: "Làm sao theo dõi đơn hàng?",
@@ -431,6 +431,9 @@ export default async function AboutPage() {
                 Hàng thất lạc, hư hỏng hoặc gặp vấn đề thông quan (khách không mua bảo hiểm): hoàn cước phần hàng bị ảnh
                 hưởng và đền tiền hàng <strong className="text-ink">121.000đ/kg</strong>, phần tiền hàng tối đa
                 5.000.000đ.
+              </li>
+              <li>
+                Riêng yến gửi đi Mỹ, nếu mất hàng: đền <strong className="text-ink">30.000.000đ/kg</strong>.
               </li>
               <li>
                 Mua bảo hiểm (phí 20% giá trị hàng): đền <strong className="text-ink">100% giá trị hàng</strong> đã
