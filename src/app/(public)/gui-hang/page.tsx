@@ -5,15 +5,17 @@ import { PageHero } from "@/components/site/page-hero";
 import { ServiceMedia } from "@/components/site/service-media";
 import { getServiceCards } from "@/lib/service-cards";
 import { site } from "@/lib/site";
+import { JsonLd, breadcrumbJsonLd, entityGraphJsonLd, serviceJsonLd } from "@/lib/structured-data";
 
 const url = `${site.url}/gui-hang`;
+const DESCRIPTION =
+  "Dịch vụ gửi hàng đi Mỹ, Úc, Canada, Châu Âu, Nhật Bản, Hàn Quốc và hơn 200 quốc gia của Minh Thiện Logistics.";
 
 export const metadata: Metadata = {
   // Không khai thì ăn theo layout: canonical trỏ về trang chủ, Google coi trang này là bản trùng.
   alternates: { canonical: url },
   title: "Gửi hàng đi quốc tế",
-  description:
-    "Dịch vụ gửi hàng đi Mỹ, Úc, Canada, Châu Âu, Nhật Bản, Hàn Quốc và hơn 200 quốc gia của Minh Thiện Logistics.",
+  description: DESCRIPTION,
 };
 
 export const dynamic = "force-dynamic";
@@ -23,6 +25,21 @@ export default async function ShippingPage() {
   const list = cards.filter((s) => s.group === "gui-hang");
   return (
     <>
+      <JsonLd data={entityGraphJsonLd()} />
+      <JsonLd
+        data={serviceJsonLd({
+          name: "Gửi hàng đi quốc tế",
+          description: DESCRIPTION,
+          url,
+          catalog: list.map((s) => ({ name: s.title, url: `${site.url}/dich-vu/${s.slug}` })),
+        })}
+      />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Trang chủ", url: site.url },
+          { name: "Gửi hàng đi", url },
+        ])}
+      />
       <PageHero
         title="Gửi hàng đi quốc tế"
         subtitle="Chọn điểm đến — Minh Thiện lo trọn gói từ lấy hàng tại nhà đến giao tận tay người nhận."

@@ -5,21 +5,38 @@ import { PageHero } from "@/components/site/page-hero";
 import { CallAction } from "@/components/site/call-action";
 import { serviceContent } from "@/lib/service-content";
 import { site } from "@/lib/site";
+import { JsonLd, breadcrumbJsonLd, entityGraphJsonLd, serviceJsonLd } from "@/lib/structured-data";
 
 const url = `${site.url}/nhap-hang`;
+const DESCRIPTION =
+  "Nhập hàng Trung Quốc, Thái Lan, Âu – Mỹ và mua hộ Taobao, 1688, Amazon. Thanh toán hộ, kiểm hàng, ship tận nơi cùng Minh Thiện Logistics.";
 
 export const metadata: Metadata = {
   // Không khai thì ăn theo layout: canonical trỏ về trang chủ, Google coi trang này là bản trùng.
   alternates: { canonical: url },
   title: "Nhập hàng & mua hộ quốc tế",
-  description:
-    "Nhập hàng Trung Quốc, Thái Lan, Âu – Mỹ và mua hộ Taobao, 1688, Amazon. Thanh toán hộ, kiểm hàng, ship tận nơi cùng Minh Thiện Logistics.",
+  description: DESCRIPTION,
 };
 
 export default function ImportPage() {
   const detail = serviceContent["nhap-hang-mua-ho"];
   return (
     <>
+      <JsonLd data={entityGraphJsonLd()} />
+      <JsonLd
+        data={serviceJsonLd({
+          name: "Nhập hàng & mua hộ quốc tế",
+          description: DESCRIPTION,
+          url,
+          areaServed: { "@type": "Country", name: "Việt Nam" },
+        })}
+      />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Trang chủ", url: site.url },
+          { name: "Nhập hàng", url },
+        ])}
+      />
       <PageHero
         title="Nhập hàng & mua hộ quốc tế"
         subtitle={detail.intro}

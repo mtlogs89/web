@@ -303,8 +303,9 @@ export function webPageJsonLd(input: {
 }
 
 /**
- * Trang /tra-cuu — công cụ tra cứu, KHÔNG dùng ParcelDelivery (trang chỉ là form,
- * không có dữ liệu một lô hàng cụ thể). Không nêu tên hãng vận chuyển nào.
+ * Trang /tra-cuu — công cụ tra cứu. ParcelDelivery (bên SEO yêu cầu, thêm 30/12/2026) chỉ là
+ * ĐỐI TƯỢNG của hành động tra cứu, không phải một lô hàng cụ thể: đừng điền mã đơn, ngày giao,
+ * người nhận giả. Không nêu tên hãng vận chuyển nào.
  */
 export function trackingPageJsonLd() {
   const url = `${site.url}/tra-cuu`;
@@ -337,6 +338,13 @@ export function trackingPageJsonLd() {
         potentialAction: {
           "@type": "TrackAction",
           name: "Tra cứu vận đơn",
+          object: {
+            "@type": "ParcelDelivery",
+            "@id": `${url}#parcel-delivery`,
+            name: `Đơn hàng gửi quốc tế qua ${site.name}`,
+            provider: { "@id": `${site.url}/#organization` },
+            trackingUrl: url,
+          },
           target: {
             "@type": "EntryPoint",
             urlTemplate: `${url}?code={tracking_code}`,
@@ -367,6 +375,8 @@ export function serviceJsonLd(input: {
   price?: { low: number; high: number; note: string };
   /** Tuyến đồng giá theo kg (Hàn, Đài): đơn giá mỗi kg đúng lib/pricing.ts. */
   unitPrice?: { perKg: number; note: string };
+  /** Trang gom nhiều dịch vụ (/gui-hang): các dịch vụ con đang hiện trên trang. */
+  catalog?: { name: string; url: string }[];
 }) {
   return {
     "@context": "https://schema.org",
@@ -378,6 +388,18 @@ export function serviceJsonLd(input: {
     url: input.url,
     provider: { "@id": `${site.url}/#organization` },
     areaServed: input.areaServed ?? "Worldwide",
+    ...(input.catalog
+      ? {
+          hasOfferCatalog: {
+            "@type": "OfferCatalog",
+            name: input.name,
+            itemListElement: input.catalog.map((c) => ({
+              "@type": "Offer",
+              itemOffered: { "@type": "Service", "@id": `${c.url}#service`, name: c.name, url: c.url },
+            })),
+          },
+        }
+      : {}),
     ...(input.unitPrice
       ? {
           offers: {
