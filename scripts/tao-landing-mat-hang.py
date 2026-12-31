@@ -5,7 +5,7 @@ Mỗi trang ra public/<slug>/index.html, dùng chung ảnh, pixel, GTM, ô tính
 lường với trang khuôn — chỉ thay chữ theo mặt hàng. Danh sách slug ghi ra
 src/data/landing-mat-hang.json để next.config.ts (rewrite) đọc. Sitemap đọc src/lib/trang-mat-hang-my.ts.
 
-Sửa trang khuôn (đổi giá RATE, đổi số, sửa FAQ chung…) thì chạy lại:
+Sửa trang khuôn (đổi giá đi tàu TAU, đổi số, sửa FAQ chung…) thì chạy lại:
     python3 scripts/tao-landing-mat-hang.py
 Đừng sửa tay public/gui-*-di-my/index.html — lần chạy sau sẽ ghi đè.
 

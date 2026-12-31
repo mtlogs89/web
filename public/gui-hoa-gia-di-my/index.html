@@ -266,7 +266,7 @@ Nhắn Zalo đặt lịch gửi
 </div>
 <div style="flex: 1 1 340px; min-width: 0; background: #0E2E2A; color: #FFFFFF; padding: 36px; display: flex; flex-direction: column; gap: 18px; justify-content: center" class="m-pad">
 <div style="font-size: 15px; color: #9DB5B1">Cước ước tính</div>
-<div id="calc-est" aria-live="polite" style="font-size: clamp(38px, 5vw, 52px); line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; color: #4FD6C3">—</div>
+<div id="calc-est" aria-live="polite" style="font-size: clamp(32px, 3.6vw, 42px); line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; color: #4FD6C3">—</div>
 <div style="display: flex; flex-direction: column; border-top: 1px solid rgba(255,255,255,0.14)">
 <div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.14)"><span style="color: #C9DAD7">Cân thực</span><strong id="calc-actual">—</strong></div>
 <div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.14)"><span style="color: #C9DAD7">Cân quy đổi</span><strong id="calc-vol">chưa nhập</strong></div>
@@ -486,15 +486,16 @@ Nhắn Zalo đặt lịch gửi
 </div>
 <script>
 (function () {
-  // Đơn giá ước tính (đ/kg) – đổi số này khi giá thay đổi
-  var RATE = 79000;
+  // Giá đi tàu (đ/kg): chỉ cho lô trên 500kg, chưa gồm thuế. Giá bay lấy từ /api/cuoc-my (bảng giá ở /admin/bang-gia).
+  var TAU = 79000, TAU_TU_KG = 500;
+  var BANG = null, LOI = false;
   var NOTES = {
     mathang: "Hoa giả nhận gửi bình thường. Hàng nhẹ mà to nên thường tính theo cân quy đổi – nhập kích thước thùng để xem. Giá trên là mức ước tính từ.",
-    thuong: 'Ước tính theo giá đường thuỷ từ ' + RATE.toLocaleString('vi-VN') + ' đ/kg, đã gồm đóng gói. Bay nhanh có giá riêng; giá chốt tùy món hàng và địa chỉ nhận.',
-    thuoc: 'Thuốc / TPCN có phụ thu riêng – nhân viên báo trước khi nhận. Giá trên là mức ước tính từ.',
-    mypham: 'Mỹ phẩm có thể có phụ thu; nước hoa không nằm trong giá trọn thuế. Giá trên là mức ước tính từ.',
-    doan: 'Đồ ăn (thịt, trứng, sữa…) có phụ thu và hải quan có thể kiểm tra. Giá trên là mức ước tính từ.',
-    yen: 'Yến / đông trùng có thể có phụ thu riêng. Giá trên là mức ước tính từ.'
+    thuong: 'Đi nhanh 3–5 ngày có giá riêng. Đây là giá ước tính, chốt khi cân thực tế.',
+    thuoc: 'Đã gồm phụ thu thuốc / TPCN. Đây là giá ước tính, chốt khi cân thực tế.',
+    mypham: 'Đã gồm phụ thu mỹ phẩm; nước hoa không nằm trong giá trọn thuế. Đây là giá ước tính, chốt khi cân thực tế.',
+    doan: 'Chưa gồm phụ thu đồ ăn (thịt, trứng, sữa…), nhân viên báo trước khi nhận. Hải quan có thể kiểm tra.',
+    yen: 'Yến / đông trùng tính giá riêng – gọi hoặc nhắn Zalo để được báo giá chính xác.'
   };
   var type = 'mathang';
   var $ = function (id) { return document.getElementById(id); };
@@ -502,17 +503,38 @@ Nhắn Zalo đặt lịch gửi
   var kg = function (n) { return n > 0 ? (Math.round(n * 100) / 100).toLocaleString('vi-VN') + ' kg' : '—'; };
   var dims = $('calc-dims'), toggle = $('calc-dims-toggle');
 
+  var tien = function (n) { return Math.round(n).toLocaleString('vi-VN') + ' đ'; };
+  // Trả về { so, ghi, kg }: số tiền hiện to, dòng giải thích, số kg tính cước.
+  function tinh(charge) {
+    if (!(charge > 0)) return { so: 'Nhập cân nặng', ghi: NOTES[type], kg: 0 };
+    if (type === 'yen' || (type === 'mathang' && /yen/.test(location.pathname))) return { so: 'Gọi báo giá', ghi: NOTES.yen, kg: charge };
+    if (charge > TAU_TU_KG) return { so: 'từ ' + tien(charge * TAU), ghi: 'Đường thuỷ từ ' + tien(TAU) + '/kg cho lô trên 500kg, chưa gồm thuế, đi 45–60 ngày. Cần đi bay thì gọi để báo giá riêng.', kg: charge };
+    if (LOI) return { so: 'Gọi báo giá', ghi: 'Chưa tải được bảng giá – gọi hoặc nhắn Zalo để được báo giá ngay.', kg: charge };
+    if (!BANG) return { so: 'Đang tính…', ghi: '', kg: charge };
+    // Làm tròn lên như công cụ tính cước của web: tới 20kg theo nửa ký, trên 20kg theo ký.
+    var c = charge > 20 ? Math.ceil(charge) : Math.ceil(charge * 2) / 2;
+    var phu = (BANG.phuThu[type] || 0) * c;
+    var gia = BANG.vung.map(function (v) {
+      var g = c > 20 ? (v.tren20 ? v.tren20 * c : 0) : v.gia[Math.round(c * 2) - 1];
+      return g ? { ten: v.ten, so: g + phu } : null;
+    }).filter(Boolean).sort(function (a, b) { return a.so - b.so; });
+    if (!gia.length) return { so: 'Gọi báo giá', ghi: 'Mức cân này báo giá riêng – gọi hoặc nhắn Zalo để được báo ngay.', kg: c };
+    var ghi = 'Đường bay tiết kiệm ' + BANG.ngay[0] + '–' + BANG.ngay[1] + ' ngày làm việc, đã bao thuế. ' +
+      (gia.length > 1 ? 'Người nhận ở ' + gia.map(function (g) { return g.ten + ': ' + tien(g.so); }).join('; ') + '. ' : '') + NOTES[type];
+    return { so: (gia.length > 1 ? 'từ ' : '') + tien(gia[0].so), ghi: ghi, kg: c };
+  }
+
   function update() {
     var actual = num('calc-w');
     var showDims = !dims.hidden;
     var vol = showDims ? num('calc-l') * num('calc-wd') * num('calc-h') / 5000 : 0;
     var charge = Math.max(actual, vol);
-    var est = Math.round(charge * RATE / 1000) * 1000;
+    var kq = tinh(charge);
     $('calc-actual').textContent = kg(actual);
     $('calc-vol').textContent = showDims ? kg(vol) : 'chưa nhập';
-    $('calc-charge').textContent = kg(charge);
-    $('calc-est').textContent = charge > 0 ? 'từ ' + est.toLocaleString('vi-VN') + ' đ' : 'Nhập cân nặng';
-    $('calc-note').textContent = NOTES[type];
+    $('calc-charge').textContent = kg(kq.kg);
+    $('calc-est').textContent = kq.so;
+    $('calc-note').textContent = kq.ghi;
   }
 
   document.querySelectorAll('.calc-in').forEach(function (el) { el.addEventListener('input', update); });
@@ -530,6 +552,8 @@ Nhắn Zalo đặt lịch gửi
     update();
   });
   update();
+  fetch('/api/cuoc-my').then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+    .then(function (d) { BANG = d; update(); }, function () { LOI = true; update(); });
 })();
 </script>
 
