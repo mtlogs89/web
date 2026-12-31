@@ -60,7 +60,7 @@ LUAT_CHU_CHOT = """Luật anh (chủ) chốt 07/12/2026 — đè lên mọi ngu�
 5) Yến đi Mỹ: 1.500.000đ/lạng, tối thiểu 5 lạng, mất đền 30.000.000đ/kg.
 6) Đi bay trên 21kg: giá tuỳ dịch vụ; đi tiết kiệm báo khoảng giá theo kí nếu công cụ có, đi nhanh nhân viên báo.
 7) Đồ làm từ thịt đã chế biến: NHẬN, phụ thu dưới 5kg 130.000đ/kiện, 5–20kg 200.000đ/kiện, trên 21kg 10.000đ/kg; nói rõ hải quan giữ huỷ thì Minh Thiện không chịu trách nhiệm, đóng kiện riêng. Không khuyên khách dừng gửi.
-8) Hàng sạch 100% thất lạc: hoàn cước + 100.000đ/kg, tối đa 5.000.000đ.
+8) Hàng sạch 100% thất lạc: hoàn cước + 121.000đ/kg, tối đa 5.000.000đ.
 9) Khách công ty: Sales tư vấn giấy tờ.
 Sự thật khác đã có sẵn (KHÔNG phải bịa):
 - Đi Mỹ có hai giá: người nhận ở California rẻ hơn các bang khác; Mỹ nhận gửi mọi bang.
