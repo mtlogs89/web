@@ -426,10 +426,6 @@ def tao(khuon, t):
         h = thay(h, f'<span style="color: #4F625F">{cu_nhan}</span><strong style="color: #0E7A6C">Nhận gửi</strong>',
                  f'<span style="color: #4F625F">{esc(moi_nhan)}</span><strong style="color: #0E7A6C">{esc(moi_gt)}</strong>')
 
-    # Ô số to đầu thẻ "Trả lời nhanh": thay "Hơn 70.000 đơn hàng" bằng đóng gói miễn phí
-    h = thay(h, '<span style="font-size: 15px; font-weight: 600; color: #4F625F">Hơn</span><span style="font-size: 40px; line-height: 1; font-weight: 800; letter-spacing: -0.02em; color: #0E7A6C">70.000</span><span style="font-size: 17px; font-weight: 700">đơn hàng</span>',
-             '<span style="font-size: 40px; line-height: 1; font-weight: 800; letter-spacing: -0.02em; color: #0E7A6C">Miễn phí</span><span style="font-size: 17px; font-weight: 700">đóng gói, thùng, hút chân không</span>')
-
     h = thay_khoi(h, "<!-- Mặt hàng -->", "</section>\n", the_mat_hang(t))
     h = thay_khoi(h, "<!-- Seller -->", "</section>\n", khoi_seller(t))
 
