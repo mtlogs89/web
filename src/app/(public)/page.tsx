@@ -29,7 +29,7 @@ import { partners, site } from "@/lib/site";
 import { getServiceCards } from "@/lib/service-cards";
 import { getPublishedArticles } from "@/lib/articles";
 import { HOME_DEFAULTS, getHomeSettings } from "@/lib/settings";
-import { dienSoGiao, laySoGiao } from "@/lib/delivery-stats";
+import { cauPhanConLai, dienSoGiao, laySoGiao } from "@/lib/delivery-stats";
 import { TUYEN_HANG } from "@/lib/hang-tuyen";
 import { prisma } from "@/lib/prisma";
 import type { Metadata } from "next";
@@ -233,6 +233,7 @@ export default async function HomePage() {
                   <div className="mt-1 text-sm text-ink-soft">
                     trung vị trên {d.soKien} kiện đã giao · {d.trongHan}% giao trong vòng {d.henHi} ngày
                   </div>
+                  {cauPhanConLai(d) && <div className="mt-1 text-sm text-ink-soft">{cauPhanConLai(d)}</div>}
                 </div>
               ))}
             </div>
@@ -424,7 +425,7 @@ export default async function HomePage() {
           <span className="text-sm font-bold uppercase tracking-wider text-coral-500">Hàng thật khách đã gửi</span>
           <h2 className="mt-2 text-3xl font-black text-ink md:text-4xl">Hình ảnh thực tế tại kho</h2>
           <p className="mt-3 text-ink-soft">
-            Mỗi ngày Minh Thiện đóng gói và gửi đi hàng trăm kiện — đây là hình ảnh thật, minh bạch và đáng tin.
+            Ảnh chụp thật tại kho Minh Thiện: cân, kiểm tra và đóng gói từng kiện trước khi gửi đi.
           </p>
         </Reveal>
         <div className="mt-10">

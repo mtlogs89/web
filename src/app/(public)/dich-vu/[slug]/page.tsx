@@ -18,7 +18,7 @@ import { SERVICE_PAGES, getServicePageConfig } from "@/lib/service-pages";
 import { gallery } from "@/lib/gallery";
 import { getDestinations } from "@/lib/price-tables";
 import { ROUTE_TRANSIT, SERVICE_ROUTE } from "@/lib/transit";
-import { laySoGiao, dongTheoTuyen, cauTomTat } from "@/lib/delivery-stats";
+import { cauPhanConLai, laySoGiao, dongTheoTuyen, cauTomTat } from "@/lib/delivery-stats";
 import {
   JsonLd,
   serviceJsonLd,
@@ -435,7 +435,7 @@ export default async function ServicePage({
                   {dongGiao.map((d) => (
                     <li key={d.nhom}>
                       <strong className="text-ink">{d.tenNhom}:</strong> trung vị {d.trungVi} ngày làm việc trên {d.soKien} kiện đã giao,{" "}
-                      {d.trongHan}% giao trong vòng {d.henHi} ngày.
+                      {d.trongHan}% giao trong vòng {d.henHi} ngày. {cauPhanConLai(d)}
                     </li>
                   ))}
                 </ul>

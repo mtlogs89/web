@@ -37,7 +37,7 @@ FAQ_CHUNG_SAU = "Bao lâu thì người nhận có hàng?"
 T = [
     dict(
         slug="gui-yen-di-my", ten="yến",
-        title="Gửi yến sào đi Mỹ 3–5 ngày, từ 79k/kg",
+        title="Gửi yến sào đi Mỹ 3–5 ngày, giao tận nhà",
         desc="Gửi yến sào đi Mỹ: yến tinh chế, yến thô, yến hũ. Đóng hộp kín, khai báo đúng, giao tận nhà 3–5 ngày. Lấy hàng miễn phí TP.HCM. Gọi 0977 064 246.",
         h1='Gửi <span style="color: #4FD6C3">yến sào</span> đi Mỹ, tới tay người thân 3–5 ngày',
         lead="Yến tinh chế, yến thô, yến chưng hũ – Minh Thiện nhận gửi bình thường, đóng hộp chống ẩm, khai báo rõ ràng để đi thẳng tới nhà người nhận.",
@@ -56,7 +56,7 @@ T = [
     ),
     dict(
         slug="gui-kho-ca-di-my", ten="khô cá",
-        title="Gửi khô cá đi Mỹ 3–5 ngày, từ 79k/kg",
+        title="Gửi khô cá đi Mỹ: bay 3–5 ngày, đường thuỷ từ 79k/kg",
         desc="Gửi khô cá, cá khô, khô cá dứa, cá chỉ vàng đi Mỹ. Hút chân không miễn phí, khử mùi, giao tận nhà 3–5 ngày. Lấy hàng miễn phí TP.HCM. Gọi 0977 064 246.",
         h1='Gửi <span style="color: #4FD6C3">khô cá</span> đi Mỹ, hút chân không, không bay mùi',
         lead="Khô cá dứa, cá lóc, cá chỉ vàng, cá sặc, khô mực – Minh Thiện nhận gửi bình thường, hút chân không miễn phí để khô giữ vị và không bay mùi suốt đường đi.",
@@ -77,7 +77,7 @@ T = [
         slug="gui-tom-kho-di-my", ten="tôm khô",
         # Trang này đã làm lại bằng tay (tông cam/san hô) — script không ghi đè.
         viet_tay=True,
-        title="Gửi tôm khô đi Mỹ 3–5 ngày, từ 79k/kg",
+        title="Gửi tôm khô đi Mỹ: bay 3–5 ngày, đường thuỷ từ 79k/kg",
         desc="Gửi tôm khô, tép khô, khô tôm Cà Mau đi Mỹ. Hút chân không miễn phí, giao tận nhà 3–5 ngày. Lấy hàng miễn phí TP.HCM. Gọi 0977 064 246.",
         h1='Gửi <span style="color: #4FD6C3">tôm khô</span> đi Mỹ, giữ nguyên màu đỏ, vị ngọt',
         lead="Tôm khô Cà Mau, tép khô, tôm đất – Minh Thiện nhận gửi bình thường, hút chân không miễn phí để tôm không ẩm, không mất màu khi tới tay người nhận.",
@@ -246,7 +246,7 @@ T = [
     ),
     dict(
         slug="gui-hat-dua-di-my", ten="hạt dưa",
-        title="Gửi hạt dưa đi Mỹ 3–5 ngày, từ 79k/kg",
+        title="Gửi hạt dưa đi Mỹ: bay 3–5 ngày, đường thuỷ từ 79k/kg",
         desc="Gửi hạt dưa, hạt bí, hạt hướng dương, bánh mứt Tết đi Mỹ. Đóng gói kín, giao tận nhà 3–5 ngày. Lấy hàng miễn phí TP.HCM. Gọi 0977 064 246.",
         h1='Gửi <span style="color: #4FD6C3">hạt dưa</span> đi Mỹ, kịp Tết cho người thân',
         lead="Hạt dưa, hạt bí, hạt hướng dương, hạt điều cùng bánh mứt Tết – Minh Thiện nhận gửi bình thường, đóng gói kín để hạt giòn, không ẩm.",
@@ -410,7 +410,7 @@ def tao(khuon, t):
     h = khuon
     url = f"{SITE}/{t['slug']}"
     title = f"{t['title']} – Minh Thiện Logistics"
-    old_title = "Vận chuyển hàng đi Mỹ 3–5 ngày, từ 79k/kg – Minh Thiện Logistics"
+    old_title = "Vận chuyển hàng đi Mỹ: bay 3–5 ngày, đường thuỷ từ 79k/kg – Minh Thiện Logistics"
     old_desc = "Gửi hàng đi Mỹ bay nhanh 3–5 ngày, đường thuỷ từ 79k/kg. Nhận thuốc tây, thịt, trứng, sữa, yến, mỹ phẩm, hàng Amazon/Etsy/TikTok. Lấy hàng miễn phí TP.HCM. Gọi 0977 064 246."
     h = thay(h, old_title, esc(title), 2)
     h = thay(h, old_desc, esc(t["desc"]), 2)

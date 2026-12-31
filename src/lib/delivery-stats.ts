@@ -39,6 +39,16 @@ export function cauTomTat(dong: DongGiao[], tuyen: string): string {
   return `Đo ${tong} kiện đã giao đi ${tuyen}: ${ve}.`;
 }
 
+/**
+ * Câu giải thích phần chưa về trong hạn, đặt cạnh "81% giao trong vòng 12 ngày" để khách khỏi lo.
+ * Chữ theo ý chủ 31/12/2026: phần còn lại lâu hơn chút, vì địa chỉ ở vùng sâu vùng xa.
+ * Phần trăm tự tính theo số đo mỗi tháng; 100% đúng hạn hoặc chưa có số thì trả null.
+ */
+export function cauPhanConLai(d: DongGiao): string | null {
+  if (d.trongHan == null || d.trongHan >= 100) return null;
+  return `${100 - d.trongHan}% còn lại lâu hơn một chút, thường do địa chỉ nhận ở vùng sâu vùng xa.`;
+}
+
 /** Kỳ đo dạng "27/07–30/10/2026" (khác năm thì ghi đủ năm hai đầu). */
 export function kyDoNgan(so: SoGiao): string | null {
   if (!so.kyTu || !so.kyDen) return null;

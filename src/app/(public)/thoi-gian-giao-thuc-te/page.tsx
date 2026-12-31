@@ -32,6 +32,12 @@ type So = {
   loaiThieuHanhTrinh?: number; toiThieu: number; dong: Dong[];
 };
 
+/** Ghi ngay cạnh "lâu nhất N ngày" khi N vượt hạn công bố — lý do theo lời chủ 31/12/2026. */
+const lyDoLauNhat = (d: Dong) =>
+  d.lauNhat != null && d.lauNhat > d.henHi
+    ? " (thường do địa chỉ nhận ở vùng sâu vùng xa, hoặc không liên lạc được người nhận nên phải giao lại)"
+    : "";
+
 const vnDate = (s?: string | null) => (s ? s.split("-").reverse().join("/") : "");
 
 export const metadata: Metadata = {
@@ -57,11 +63,11 @@ export default async function TrangThoiGianGiao() {
 
   const faqs = dong.map((d) => ({
     q: `Gửi hàng đi ${d.tuyen} ${d.tenNhom.toLowerCase()} thực tế mất bao lâu?`,
-    a: `Theo số đo của ${site.name} trên ${d.soKien} kiện đã giao trong kỳ ${ky}: trung vị ${d.trungVi} ngày làm việc, trung bình ${d.trungBinh} ngày, nhanh nhất ${d.nhanhNhat} ngày và lâu nhất ${d.lauNhat} ngày. ${d.trongHan}% số kiện giao trong vòng ${d.henHi} ngày làm việc (hạn công bố cho nhóm này là ${d.henLo}–${d.henHi} ngày).`,
+    a: `Theo số đo của ${site.name} trên ${d.soKien} kiện đã giao trong kỳ ${ky}: trung vị ${d.trungVi} ngày làm việc, trung bình ${d.trungBinh} ngày, nhanh nhất ${d.nhanhNhat} ngày và lâu nhất ${d.lauNhat} ngày${lyDoLauNhat(d)}. ${d.trongHan}% số kiện giao trong vòng ${d.henHi} ngày làm việc (hạn công bố cho nhóm này là ${d.henLo}–${d.henHi} ngày).`,
   }));
   faqs.push({
     q: "Vì sao vẫn có kiện giao lâu hơn khoảng công bố?",
-    a: "Ba lý do thường gặp: địa chỉ người nhận nằm ngoài các thành phố lớn nên chặng giao cuối kéo dài thêm vài ngày; rơi vào mùa cao điểm trước Giáng sinh và Tết khi cả hãng bay lẫn hải quan đều quá tải; hoặc lô hàng bị hải quan kiểm tra thêm. Đây là lý do chúng tôi công bố cả tỉ lệ đúng hẹn thay vì chỉ đưa con số đẹp nhất.",
+    a: "Thường gặp nhất là địa chỉ nhận ở vùng sâu vùng xa nên chặng giao cuối kéo dài, hoặc bên giao hàng gọi điện cho người nhận không được nên chưa giao được, phải giao lại và mất thêm thời gian. Ngoài ra có thể do rơi vào mùa cao điểm trước Giáng sinh và Tết khi cả hãng bay lẫn hải quan đều quá tải; hoặc lô hàng bị hải quan kiểm tra thêm. Đây là lý do chúng tôi công bố cả tỉ lệ đúng hẹn thay vì chỉ đưa con số đẹp nhất.",
   });
   faqs.push({
     q: "Số ngày này có tính thứ Bảy và Chủ nhật không?",
@@ -161,12 +167,20 @@ export default async function TrangThoiGianGiao() {
               </table>
             </div>
             <p className="mt-3 text-sm text-ink-muted">Đơn vị: ngày làm việc, không tính thứ Bảy và Chủ nhật. Cột “Công bố” là khoảng thời gian ghi trên website.</p>
+            {/* Lý do theo lời chủ 31/12/2026 */}
+            {dong.some((d) => d.trongHan != null && d.trongHan < 100) && (
+              <p className="mt-3 text-ink-soft">
+                <strong className="text-ink">Vì sao có kiện giao lâu hơn?</strong> Thường do địa chỉ nhận ở vùng sâu vùng xa, hoặc bên giao
+                hàng gọi điện cho người nhận không được nên chưa giao được, phải giao lại và mất thêm thời gian. Khi gửi hàng, bạn nhớ
+                ghi đúng số điện thoại người nhận và nhắc người nhận để ý điện thoại.
+              </p>
+            )}
 
             <h2 className="mt-10 text-2xl font-black text-ink">Đọc từng dòng</h2>
             <ul className="mt-4 space-y-2 text-ink-soft">
               {dong.map((d) => (
                 <li key={d.tuyen + d.nhom}>
-                  <strong className="text-ink">Tuyến {d.tuyen}, {d.tenNhom.toLowerCase()}:</strong> trung vị {d.trungVi} ngày làm việc trên {d.soKien} kiện đã giao, trung bình {d.trungBinh} ngày, nhanh nhất {d.nhanhNhat} ngày và lâu nhất {d.lauNhat} ngày. {d.trongHan}% số kiện giao trong vòng {d.henHi} ngày làm việc.
+                  <strong className="text-ink">Tuyến {d.tuyen}, {d.tenNhom.toLowerCase()}:</strong> trung vị {d.trungVi} ngày làm việc trên {d.soKien} kiện đã giao, trung bình {d.trungBinh} ngày, nhanh nhất {d.nhanhNhat} ngày và lâu nhất {d.lauNhat} ngày{lyDoLauNhat(d)}. {d.trongHan}% số kiện giao trong vòng {d.henHi} ngày làm việc.
                 </li>
               ))}
             </ul>
